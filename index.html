@@ -23,6 +23,16 @@
         .container {
             text-align: center;
             color: #333;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
         }
 
         .names-container {
@@ -38,12 +48,78 @@
             font-weight: 300;
             letter-spacing: 8px;
             color: #333;
+            animation: slideIn 1s ease;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .name:first-child {
+            animation: slideInLeft 1s ease;
+        }
+
+        .name:last-child {
+            animation: slideInRight 1s ease;
+        }
+
+        .name:hover {
+            transform: scale(1.05);
+            color: #666;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .separator {
             font-size: 1.5rem;
             color: #999;
             font-weight: 300;
+            animation: fadeInScale 1.2s ease;
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .separator:hover {
+            transform: scale(1.2);
+            color: #666;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .status {
@@ -55,6 +131,39 @@
             position: relative;
             display: inline-block;
             padding: 1rem 0;
+            animation: fadeInUp 1.5s ease;
+            animation-fill-mode: both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .status::before,
+        .status::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40px;
+            height: 1px;
+            background: #ddd;
+            animation: expandLine 1.5s ease 0.5s both;
+        }
+
+        @keyframes expandLine {
+            from {
+                width: 0;
+            }
+            to {
+                width: 40px;
+            }
         }
 
         .status::before,
@@ -73,6 +182,7 @@
 
         .status::after {
             right: -60px;
+            animation: expandLine 1.5s ease 0.7s both;
         }
 
         @media (max-width: 768px) {
