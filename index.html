@@ -1,525 +1,937 @@
-<!doctype html>
-<html lang="en">
-
+<!DOCTYPE html>
+<html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Darıca İdman Yurdu</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-    integrity="sha384-                        QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-    crossorigin="anonymous">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="img/diy.png" type="image/x-icon" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şakayık Buketi - Animasyonlu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #87CEEB 0%, #E0F6FF 50%, #B8E6E6 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #2c3e50;
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+            letter-spacing: 3px;
+            z-index: 100;
+            animation: titleFade 3s ease-in-out infinite;
+        }
+
+        @keyframes titleFade {
+            0%, 100% { opacity: 1; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.7; transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* Buket bağlama noktası */
+        .bouquet-tie {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 20px;
+            background: linear-gradient(135deg, #8B4513 0%, #A0522D 50%, #8B4513 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.3),
+                inset 0 1px 3px rgba(255, 255, 255, 0.2);
+            z-index: 10;
+            animation: tiePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes tiePulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.05); }
+        }
+
+        /* Çiçek konteyneri - Buket düzeni */
+        .flower-container {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform-origin: bottom center;
+        }
+
+        /* Çiçek 1 - Merkez */
+        .flower-container-1 {
+            width: 200px;
+            height: 200px;
+            transform: translateX(-50%);
+            animation: 
+                bloom1 2s ease-out forwards,
+                float1 4s ease-in-out infinite 2s,
+                rotate1 20s linear infinite 2s;
+            z-index: 5;
+            opacity: 0;
+        }
+
+        /* Çiçek 2 - Sol üst */
+        .flower-container-2 {
+            width: 180px;
+            height: 180px;
+            bottom: 12%;
+            left: calc(50% - 80px);
+            transform: translateX(-50%) rotate(-15deg);
+            animation: 
+                bloom2 2s ease-out 0.3s forwards,
+                float2 4.5s ease-in-out infinite 2.3s,
+                rotate2 25s linear infinite reverse 2.3s;
+            z-index: 4;
+            opacity: 0;
+        }
+
+        /* Çiçek 3 - Sağ üst */
+        .flower-container-3 {
+            width: 180px;
+            height: 180px;
+            bottom: 12%;
+            left: calc(50% + 80px);
+            transform: translateX(-50%) rotate(15deg);
+            animation: 
+                bloom3 2s ease-out 0.6s forwards,
+                float3 5s ease-in-out infinite 2.6s,
+                rotate3 30s linear infinite 2.6s;
+            z-index: 4;
+            opacity: 0;
+        }
+
+        /* Çiçek 4 - Sol orta */
+        .flower-container-4 {
+            width: 160px;
+            height: 160px;
+            bottom: 14%;
+            left: calc(50% - 100px);
+            transform: translateX(-50%) rotate(-20deg);
+            animation: 
+                bloom4 2s ease-out 0.9s forwards,
+                float4 4.2s ease-in-out infinite 2.9s,
+                rotate4 22s linear infinite reverse 2.9s;
+            z-index: 3;
+            opacity: 0;
+        }
+
+        /* Çiçek 5 - Sağ orta */
+        .flower-container-5 {
+            width: 160px;
+            height: 160px;
+            bottom: 14%;
+            left: calc(50% + 100px);
+            transform: translateX(-50%) rotate(20deg);
+            animation: 
+                bloom5 2s ease-out 1.2s forwards,
+                float5 4.8s ease-in-out infinite 3.2s,
+                rotate5 28s linear infinite 3.2s;
+            z-index: 3;
+            opacity: 0;
+        }
+
+        /* Açılma animasyonları */
+        @keyframes bloom1 {
+            0% { 
+                transform: translateX(-50%) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            100% { 
+                transform: translateX(-50%) scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes bloom2 {
+            0% { 
+                transform: translateX(-50%) rotate(-15deg) scale(0);
+                opacity: 0;
+            }
+            100% { 
+                transform: translateX(-50%) rotate(-15deg) scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes bloom3 {
+            0% { 
+                transform: translateX(-50%) rotate(15deg) scale(0);
+                opacity: 0;
+            }
+            100% { 
+                transform: translateX(-50%) rotate(15deg) scale(1) rotate(-360deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes bloom4 {
+            0% { 
+                transform: translateX(-50%) rotate(-20deg) scale(0);
+                opacity: 0;
+            }
+            100% { 
+                transform: translateX(-50%) rotate(-20deg) scale(1) rotate(360deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes bloom5 {
+            0% { 
+                transform: translateX(-50%) rotate(20deg) scale(0);
+                opacity: 0;
+            }
+            100% { 
+                transform: translateX(-50%) rotate(20deg) scale(1) rotate(-360deg);
+                opacity: 1;
+            }
+        }
+
+        /* Yüzme animasyonları */
+        @keyframes float1 {
+            0%, 100% { transform: translateX(-50%) translateY(0px); }
+            50% { transform: translateX(-50%) translateY(-15px); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translateX(-50%) rotate(-15deg) translateY(0px); }
+            50% { transform: translateX(-50%) rotate(-15deg) translateY(-12px); }
+        }
+
+        @keyframes float3 {
+            0%, 100% { transform: translateX(-50%) rotate(15deg) translateY(0px); }
+            50% { transform: translateX(-50%) rotate(15deg) translateY(-12px); }
+        }
+
+        @keyframes float4 {
+            0%, 100% { transform: translateX(-50%) rotate(-20deg) translateY(0px); }
+            50% { transform: translateX(-50%) rotate(-20deg) translateY(-10px); }
+        }
+
+        @keyframes float5 {
+            0%, 100% { transform: translateX(-50%) rotate(20deg) translateY(0px); }
+            50% { transform: translateX(-50%) rotate(20deg) translateY(-10px); }
+        }
+
+        /* Dönme animasyonları */
+        @keyframes rotate1 {
+            0% { transform: translateX(-50%) rotate(0deg); }
+            100% { transform: translateX(-50%) rotate(360deg); }
+        }
+
+        @keyframes rotate2 {
+            0% { transform: translateX(-50%) rotate(-15deg); }
+            100% { transform: translateX(-50%) rotate(-375deg); }
+        }
+
+        @keyframes rotate3 {
+            0% { transform: translateX(-50%) rotate(15deg); }
+            100% { transform: translateX(-50%) rotate(375deg); }
+        }
+
+        @keyframes rotate4 {
+            0% { transform: translateX(-50%) rotate(-20deg); }
+            100% { transform: translateX(-50%) rotate(-380deg); }
+        }
+
+        @keyframes rotate5 {
+            0% { transform: translateX(-50%) rotate(20deg); }
+            100% { transform: translateX(-50%) rotate(380deg); }
+        }
+
+        /* Çiçek yaprakları - Dış katman */
+        .petal {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 50%, #ffa8c5 100%);
+            box-shadow: 
+                inset -7px -7px 12px rgba(255, 107, 157, 0.3),
+                0 4px 12px rgba(0, 0, 0, 0.2);
+            transform-origin: center bottom;
+            animation: petalSway 3s ease-in-out infinite, petalGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes petalGlow {
+            0%, 100% {
+                box-shadow: 
+                    inset -7px -7px 12px rgba(255, 107, 157, 0.3),
+                    0 4px 12px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                box-shadow: 
+                    inset -7px -7px 12px rgba(255, 107, 157, 0.5),
+                    0 6px 18px rgba(255, 107, 157, 0.4);
+            }
+        }
+
+        /* Farklı boyutlarda yapraklar */
+        .flower-container-1 .petal {
+            width: 75px;
+            height: 90px;
+        }
+
+        .flower-container-2 .petal,
+        .flower-container-3 .petal {
+            width: 68px;
+            height: 82px;
+        }
+
+        .flower-container-4 .petal,
+        .flower-container-5 .petal {
+            width: 60px;
+            height: 72px;
+        }
+
+        @keyframes petalSway {
+            0%, 100% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(3deg) scale(1.08);
+            }
+        }
+
+        /* Dış yapraklar - 8 adet */
+        .petal:nth-child(1) {
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg);
+            animation-delay: 0s;
+        }
+
+        .petal:nth-child(2) {
+            top: 10px;
+            right: 10px;
+            transform: rotate(45deg);
+            animation-delay: 0.2s;
+        }
+
+        .petal:nth-child(3) {
+            top: 50%;
+            right: 0;
+            transform: translateY(-50%) rotate(90deg);
+            animation-delay: 0.4s;
+        }
+
+        .petal:nth-child(4) {
+            bottom: 10px;
+            right: 10px;
+            transform: rotate(135deg);
+            animation-delay: 0.6s;
+        }
+
+        .petal:nth-child(5) {
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) rotate(180deg);
+            animation-delay: 0.8s;
+        }
+
+        .petal:nth-child(6) {
+            bottom: 10px;
+            left: 10px;
+            transform: rotate(225deg);
+            animation-delay: 1s;
+        }
+
+        .petal:nth-child(7) {
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%) rotate(270deg);
+            animation-delay: 1.2s;
+        }
+
+        .petal:nth-child(8) {
+            top: 10px;
+            left: 10px;
+            transform: rotate(315deg);
+            animation-delay: 1.4s;
+        }
+
+        /* Orta katman yapraklar */
+        .petal-middle {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: linear-gradient(135deg, #ff4d7a 0%, #ff6b9d 50%, #ff8fab 100%);
+            box-shadow: 
+                inset -5px -5px 10px rgba(255, 77, 122, 0.3),
+                0 3px 8px rgba(0, 0, 0, 0.15);
+            transform-origin: center bottom;
+            top: 50%;
+            left: 50%;
+            animation: petalMiddleSway 3.5s ease-in-out infinite, petalMiddleGlow 2.5s ease-in-out infinite;
+        }
+
+        @keyframes petalMiddleGlow {
+            0%, 100% {
+                box-shadow: 
+                    inset -5px -5px 10px rgba(255, 77, 122, 0.3),
+                    0 3px 8px rgba(0, 0, 0, 0.15);
+            }
+            50% {
+                box-shadow: 
+                    inset -5px -5px 10px rgba(255, 77, 122, 0.5),
+                    0 5px 12px rgba(255, 77, 122, 0.3);
+            }
+        }
+
+        .flower-container-1 .petal-middle {
+            width: 58px;
+            height: 70px;
+        }
+
+        .flower-container-2 .petal-middle,
+        .flower-container-3 .petal-middle {
+            width: 52px;
+            height: 63px;
+        }
+
+        .flower-container-4 .petal-middle,
+        .flower-container-5 .petal-middle {
+            width: 46px;
+            height: 56px;
+        }
+
+        @keyframes petalMiddleSway {
+            0%, 100% {
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) rotate(4deg) scale(1.05);
+            }
+        }
+
+        .petal-middle:nth-child(9) {
+            transform: translate(-50%, -50%) rotate(0deg);
+            animation-delay: 0s;
+        }
+
+        .petal-middle:nth-child(10) {
+            transform: translate(-50%, -50%) rotate(60deg);
+            animation-delay: 0.3s;
+        }
+
+        .petal-middle:nth-child(11) {
+            transform: translate(-50%, -50%) rotate(120deg);
+            animation-delay: 0.6s;
+        }
+
+        .petal-middle:nth-child(12) {
+            transform: translate(-50%, -50%) rotate(180deg);
+            animation-delay: 0.9s;
+        }
+
+        .petal-middle:nth-child(13) {
+            transform: translate(-50%, -50%) rotate(240deg);
+            animation-delay: 1.2s;
+        }
+
+        .petal-middle:nth-child(14) {
+            transform: translate(-50%, -50%) rotate(300deg);
+            animation-delay: 1.5s;
+        }
+
+        /* İç katman yapraklar */
+        .petal-inner {
+            position: absolute;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: linear-gradient(135deg, #ff3366 0%, #ff4d7a 50%, #ff6b9d 100%);
+            box-shadow: 
+                inset -4px -4px 8px rgba(255, 51, 102, 0.3),
+                0 2px 6px rgba(0, 0, 0, 0.1);
+            transform-origin: center bottom;
+            top: 50%;
+            left: 50%;
+            animation: petalInnerSway 4s ease-in-out infinite, petalInnerGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes petalInnerGlow {
+            0%, 100% {
+                box-shadow: 
+                    inset -4px -4px 8px rgba(255, 51, 102, 0.3),
+                    0 2px 6px rgba(0, 0, 0, 0.1);
+            }
+            50% {
+                box-shadow: 
+                    inset -4px -4px 8px rgba(255, 51, 102, 0.5),
+                    0 4px 10px rgba(255, 51, 102, 0.3);
+            }
+        }
+
+        .flower-container-1 .petal-inner {
+            width: 45px;
+            height: 55px;
+        }
+
+        .flower-container-2 .petal-inner,
+        .flower-container-3 .petal-inner {
+            width: 40px;
+            height: 49px;
+        }
+
+        .flower-container-4 .petal-inner,
+        .flower-container-5 .petal-inner {
+            width: 36px;
+            height: 44px;
+        }
+
+        @keyframes petalInnerSway {
+            0%, 100% {
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) rotate(5deg) scale(1.04);
+            }
+        }
+
+        .petal-inner:nth-child(15) {
+            transform: translate(-50%, -50%) rotate(0deg);
+            animation-delay: 0s;
+        }
+
+        .petal-inner:nth-child(16) {
+            transform: translate(-50%, -50%) rotate(90deg);
+            animation-delay: 0.5s;
+        }
+
+        .petal-inner:nth-child(17) {
+            transform: translate(-50%, -50%) rotate(180deg);
+            animation-delay: 1s;
+        }
+
+        .petal-inner:nth-child(18) {
+            transform: translate(-50%, -50%) rotate(270deg);
+            animation-delay: 1.5s;
+        }
+
+        /* Çiçek merkezi */
+        .center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd700 0%, #ffaa00 50%, #ff8800 100%);
+            box-shadow: 
+                inset -4px -4px 8px rgba(255, 170, 0, 0.3),
+                0 3px 8px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            animation: centerPulse 1.5s ease-in-out infinite, centerRotate 3s linear infinite;
+        }
+
+        @keyframes centerRotate {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .flower-container-1 .center {
+            width: 45px;
+            height: 45px;
+        }
+
+        .flower-container-2 .center,
+        .flower-container-3 .center {
+            width: 40px;
+            height: 40px;
+        }
+
+        .flower-container-4 .center,
+        .flower-container-5 .center {
+            width: 36px;
+            height: 36px;
+        }
+
+        @keyframes centerPulse {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 
+                    inset -4px -4px 8px rgba(255, 170, 0, 0.3),
+                    0 3px 8px rgba(0, 0, 0, 0.2);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                box-shadow: 
+                    inset -4px -4px 8px rgba(255, 170, 0, 0.5),
+                    0 8px 20px rgba(255, 170, 0, 0.6);
+            }
+        }
+
+        .center::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffaa00 0%, #ff8800 100%);
+            animation: centerInnerPulse 1s ease-in-out infinite;
+        }
+
+        .flower-container-1 .center::before {
+            width: 22px;
+            height: 22px;
+        }
+
+        .flower-container-2 .center::before,
+        .flower-container-3 .center::before {
+            width: 20px;
+            height: 20px;
+        }
+
+        .flower-container-4 .center::before,
+        .flower-container-5 .center::before {
+            width: 18px;
+            height: 18px;
+        }
+
+        @keyframes centerInnerPulse {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.4);
+            }
+        }
+
+        /* Yapraklar */
+        .leaf {
+            position: absolute;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2a 50%, #6b9f3d 100%);
+            border-radius: 0 100% 0 100%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            animation: leafSway 3s ease-in-out infinite;
+        }
+
+        .flower-container-1 .leaf {
+            width: 50px;
+            height: 38px;
+        }
+
+        .flower-container-2 .leaf,
+        .flower-container-3 .leaf {
+            width: 45px;
+            height: 34px;
+        }
+
+        .flower-container-4 .leaf,
+        .flower-container-5 .leaf {
+            width: 40px;
+            height: 30px;
+        }
+
+        @keyframes leafSway {
+            0%, 100% {
+                transform: rotate(0deg);
+            }
+            50% {
+                transform: rotate(6deg);
+            }
+        }
+
+        .leaf-1 {
+            bottom: -20px;
+            left: 20px;
+            transform: rotate(-30deg);
+            animation-delay: 0s;
+        }
+
+        .leaf-2 {
+            bottom: -20px;
+            right: 20px;
+            transform: rotate(30deg) scaleX(-1);
+            animation-delay: 0.5s;
+        }
+
+        .leaf-3 {
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg);
+            animation-delay: 1s;
+        }
+
+        /* Parçacık efektleri */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: radial-gradient(circle, #ffb3d9 0%, transparent 70%);
+            border-radius: 50%;
+            animation: particleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .particle-1 {
+            top: 30%;
+            left: 30%;
+            --tx: -100px;
+            --ty: -100px;
+            animation-delay: 0s;
+        }
+
+        .particle-2 {
+            top: 40%;
+            right: 30%;
+            --tx: 100px;
+            --ty: -80px;
+            animation-delay: 0.5s;
+        }
+
+        .particle-3 {
+            bottom: 30%;
+            left: 35%;
+            --tx: -80px;
+            --ty: 100px;
+            animation-delay: 1s;
+        }
+
+        .particle-4 {
+            bottom: 35%;
+            right: 35%;
+            --tx: 100px;
+            --ty: 80px;
+            animation-delay: 1.5s;
+        }
+
+        /* Parlama efektleri */
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            animation: sparkle 2s ease-in-out infinite;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 1);
+        }
+
+        @keyframes sparkle {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+
+        .sparkle-1 {
+            top: 20%;
+            left: 20%;
+            animation-delay: 0s;
+        }
+
+        .sparkle-2 {
+            top: 25%;
+            right: 25%;
+            animation-delay: 0.5s;
+        }
+
+        .sparkle-3 {
+            bottom: 30%;
+            left: 25%;
+            animation-delay: 1s;
+        }
+
+        .sparkle-4 {
+            top: 30%;
+            right: 20%;
+            animation-delay: 1.5s;
+        }
+
+        .sparkle-5 {
+            bottom: 25%;
+            right: 25%;
+            animation-delay: 2s;
+        }
+    </style>
 </head>
-
-<body class="fst-italic fw-bold">
-
-  <nav class="navbar navbar-expand-lg bg-body-tertiary  py-3">
+<body>
     <div class="container">
-      <a class="navbar-brand  " href="#">Darıca<span class="text-warning ">İdman</span>yurdu</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
-        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav mx-auto menu ">
-          <li class="nav-item">
-            <a class="nav-link active " aria-current="page" href="#">Anasayfa</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link " href="hakkimizda.html">Hakkımızda</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link " href="a-takim.html">A-Takım</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="alt-yapi.html">Alt Yapı</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="medya.html">Medya</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="iletisim.html">İletişim</a>
-          </li>
-
-
-        </ul>
-
-      </div>
-      <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav mx-auto  ">
-          <li class="nav-item">
-            <a class="nav-link " href="#"><img src="img/instagram.png" alt=""></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#"><img src="img/facebook.png" alt=""></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="#"><img src="img/twitter.png" alt=""></a>
-          </li>
-
-
-
-
-        </ul>
-
-      </div>
+        <h1 class="title">ŞAKAYIK BUKETİ</h1>
+        
+        <!-- Buket bağlama noktası -->
+        <div class="bouquet-tie"></div>
+        
+        <!-- Çiçek 1 - Merkez -->
+        <div class="flower-container flower-container-1">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="center"></div>
+            <div class="leaf leaf-1"></div>
+            <div class="leaf leaf-2"></div>
+            <div class="leaf leaf-3"></div>
+        </div>
+        
+        <!-- Çiçek 2 - Sol üst -->
+        <div class="flower-container flower-container-2">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="center"></div>
+            <div class="leaf leaf-1"></div>
+            <div class="leaf leaf-2"></div>
+            <div class="leaf leaf-3"></div>
+        </div>
+        
+        <!-- Çiçek 3 - Sağ üst -->
+        <div class="flower-container flower-container-3">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="center"></div>
+            <div class="leaf leaf-1"></div>
+            <div class="leaf leaf-2"></div>
+            <div class="leaf leaf-3"></div>
+        </div>
+        
+        <!-- Çiçek 4 - Sol orta -->
+        <div class="flower-container flower-container-4">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="center"></div>
+            <div class="leaf leaf-1"></div>
+            <div class="leaf leaf-2"></div>
+            <div class="leaf leaf-3"></div>
+        </div>
+        
+        <!-- Çiçek 5 - Sağ orta -->
+        <div class="flower-container flower-container-5">
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-middle"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="petal-inner"></div>
+            <div class="center"></div>
+            <div class="leaf leaf-1"></div>
+            <div class="leaf leaf-2"></div>
+            <div class="leaf leaf-3"></div>
+        </div>
+        
+        <!-- Parçacık efektleri -->
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="particle particle-4"></div>
+        
+        <!-- Parlama efektleri -->
+        <div class="sparkle sparkle-1"></div>
+        <div class="sparkle sparkle-2"></div>
+        <div class="sparkle sparkle-3"></div>
+        <div class="sparkle sparkle-4"></div>
+        <div class="sparkle sparkle-5"></div>
     </div>
-  </nav>
-
-
-
-  <header class="container-fluid">
-    <div class="">
-      <div class="row">
-        <div class="col-xl-7">
-          <div id="carouselExampleCaptions" class="carousel slide slider">
-            <div class="carousel-indicators">
-              <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="0" class="active"
-                aria-current="true" aria-label="Slide 1"></button>
-              <button type="button" data-bs-target="#carouselExampleCaptions" data-bs-slide-to="1"
-                aria-label="Slide 2"></button>
-
-            </div>
-            <div class="carousel-inner">
-              <div class="carousel-item active">
-                <img src="img/Takım/Doğum_Gunu_pastası_Alican_hoca.jpg" class="d-block w-100" alt="...">
-                <div class="carousel-caption d-none d-md-block bg-warning  ">
-                  <h5>Doğum Günü</h5>
-                  <p>Teknik Direktörümüz Alican Kasapoğlunu doğum günü.....</p>
-                </div>
-              </div>
-              <div class="carousel-item">
-                <img src="img/Takım/Etkinlik-0001.jpg" class="d-block w-100" alt="...">
-                <div class="carousel-caption d-none d-md-block bg-warning ">
-                  <h5>Maç Kahvaltısı</h5>
-                  <p>Teknik Direktörümüz Alican Kasapoğlunu maç öncesi bahçede oyuncuları ile kahvaltı ....</p>
-                </div>
-              </div>
-
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleCaptions"
-              data-bs-slide="prev">
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleCaptions"
-              data-bs-slide="next">
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Next</span>
-            </button>
-          </div>
-        </div>
-        <div class="col-xl-5">
-
-          <div class="row ">
-            <div class="post">
-              <img src="img/Takım/WhatsApp Görsel 2024-03-23 saat 21.09.38_24db6373.jpg" class=" img-fluid w-100"
-                alt="...">
-            </div>
-
-            <div class="post">
-              <img src="img/Takım/WhatsApp Görsel 2024-03-23 saat 21.09.38_24db6373.jpg" class=" img-fluid " alt="...">
-            </div>
-
-
-          </div>
-
-
-        </div>
-      </div>
-    </div>
-  </header>
-
-
-
-  <main class=" ">
-
-
-    <section class=" bg-light py-5">
-      <div class="container-fluid ">
-       
-
-          <div class="row fikstur">
-            <div class="col-xl-7">
-              <h4 class="text-center ">MAÇ TAKVİMİ</h2>
-              <div class="row">
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2 " style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <a href="matchday-details.html"><img src="img/diy.png" class="img-fluid" width="100"
-                        alt="Darıca İdamnyurdu"></a>
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Darıca Nenehatun Stadı <br>
-                      <span class="text-success  ">Sonuç: 4:1 Galip</span>
-                    </p>
-                    <span> Ebubekir GÜNER <img src="img/ball.png" alt=""> </span> <br />
-                    <span> Mustafa UÇAN <img src="img/ball.png" alt=""> </span> <br />
-
-
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/46477069_2250195835013766_4247196771358343168_n.gif.crdownload"
-                      class="img-fluid" width="100" alt="Ban Sport">
-
-                  </div>
-                </div>
-
-
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2" style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <img src="img/diy.png" class="img-fluid" width="100" alt="Darıca İdamnyurdu">
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Çayırova Şekerpınar Stadyumu <br>
-                      <span class="text-success ">Sonuç: 4 : 0</span>
-                    </p>
-                    <span> Ebubekir GÜNER <img src="img/ball.png" alt=""> </span> <br />
-                    <span> Oğuzhan Demir <img src="img/ball.png" alt=""> </span> <br />
-                    <span> Kemal Furkan İPEK <img src="img/ball.png" alt=""><img src="img/ball.png" alt=""></span>
-                    <br />
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/47185790_2269902833043066_734218775146004480_n.gif.crdownload" class="img-fluid"
-                      width="100" alt="Ban Sport">
-
-                  </div>
-                </div>
-
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2" style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <img src="img/diy.png" class="img-fluid" width="100" alt="Darıca İdamnyurdu">
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Darıca Nenehatun Stadı <br>
-                      <span class="text-success ">Sonuç: 3 : 2</span>
-                    </p>
-                    <span> Şükrü TEKİN <img src="img/ball.png" alt=""> </span> <br />
-                    <span> Aykut KARACA <img src="img/ball.png" alt=""> </span> <br />
-                    <span> Kemal Furkan İPEK <img src="img/ball.png" alt=""></span> <br />
-
-                    </span>
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/67807093_2690889977611014_1061352844805799936_n.gif.crdownload"
-                      class="img-fluid" width="100" alt="Ban Sport">
-
-                  </div>
-                </div>
-
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2 " style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <img src="img/diy.png" class="img-fluid" width="100" alt="Darıca İdamnyurdu0">
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Gebze Alaettin Kurt Stadı <br>
-                      <span class="text-success ">Sonuç: - : -</span>
-                    </p>
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/erbakangenclik.gif.crdownload" class="img-fluid" width="100" alt="Ban Sport">
-
-                  </div>
-                </div>
-
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2" style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <img src="img/diy.png" class="img-fluid" width="100" alt="Darıca İdamnyurdu0">
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Darıca Nenehatun Stadı <br>
-                      <span class="text-success ">Sonuç: - : -</span>
-                    </p>
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/cayirovagenclerbirligi.gif.crdownload" class="img-fluid" width="100"
-                      alt="Ban Sport">
-
-                  </div>
-                </div>
-
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2" style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <img src="img/diy.png" class="img-fluid" width="100" alt="Darıca İdamnyurdu0">
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Darıca Nenehatun Stadı <br>
-                      <span class="text-success ">Sonuç: - : -</span>
-                    </p>
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/47251654_2267033313330018_5616098531874963456_n.gif.crdownload"
-                      class="img-fluid" width="100" alt="Ban Sport">
-
-                  </div>
-                </div>
-
-                <div class="col-xl-4 d-flex align-items-center  bg-white py-4 m-2" style="width: 22rem;">
-
-                  <div class="team-info p-2">
-                    <img src="img/diy.png" class="img-fluid" width="100" alt="Darıca İdamnyurdu0">
-
-                  </div>
-                  <div class="info">
-                    <p class="text-center pt-3 ">
-                      03 Nisan Çarşamba<br>
-                      20:30 <br>Gebze Alaettin Kurt Stadı <br>
-                      <span class="text-success ">Sonuç: - : -</span>
-                    </p>
-                  </div>
-                  <div class="team-info p-2">
-                    <img src="img/Rakip/46445927_2249881961711820_571440927671844864_n.gif.crdownload" class="img-fluid"
-                      width="100" alt="Ban Sport">
-
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col-xl-5">
-
-              <h3 class="text-center text-decoration-underline">Kocaeli 2A F Grubu</h3>
-
-
-
-
-              <table class="table  table table-striped table-hover">
-                <thead class="table-dark">
-                  <tr>
-                    <th scope="col"></th>
-                    <th scope="col">Takım</th>
-                    <th scope="col">O</th>
-                    <th scope="col">G</th>
-                    <th scope="col">B</th>
-                    <th scope="col">M</th>
-                    <th scope="col">A</th>
-                    <th scope="col">Y</th>
-                    <th scope="col">Av.</th>
-                    <th scope="col">P</th>
-                    <th scope="col">Form</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">1</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">2</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">3</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">4</th>
-                    <td>Darıca İdmanyurdu</td>
-
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/beraberlik.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">5</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">6</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/maglubiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">7</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-                  <tr>
-                    <th scope="row">8</th>
-                    <td>Darıca İdmanyurdu</td>
-                    <td>10</td>
-                    <td>6</td>
-                    <td>1</td>
-                    <td>3</td>
-                    <td>30</td>
-                    <td>13</td>
-                    <td>17</td>
-                    <td>19</td>
-                    <td><img src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""> <img src="img/galibiyet.gif" alt=""> <img
-                        src="img/galibiyet.gif" alt=""></td>
-                  </tr>
-
-                </tbody>
-              </table>
-            </div>
-
-
-
-
-
-
-
-
-
-
-          </div>
-
-
-      </div>
-
-
-    </section>
-
-
-    <section class="mt-5 hakkimizda">
-      <div class="container">
-        <div class="row">
-          <div class="col-xl-7">
-            <h2>Hakkımızda </h2>
-
-            <p>Darıca İdmanyurdu, 2023 yılında kurulmuş olan genç bir spor kulübüdür. Henüz kısa bir süre içinde
-              kuruluşundan bu yana, hızla büyüyerek ve gelişerek, spor dünyasında önemli bir yer edinmeye başlamıştır.
-              Kulübün genç yaşına rağmen gösterdiği hızlı ilerleme, gelecekte ne kadar başarılı olabileceğinin bir
-              işareti olarak görülmektedir.</p>
-            <p>
-              Darıca İdmanyurdu'nun kuruluşundan bu yana, hedefleri arasında yerel liglerden başlayarak ulusal arenada
-              kendine sağlam bir yer edinmek bulunmaktadır. Genç yeteneklerin keşfedilmesi ve geliştirilmesi için
-              yapılan yatırımlarla, kulübün uzun vadeli başarılarına temel oluşturulmaktadır. Aynı zamanda, Darıca
-              İdmanyurdu'nun sadece futbol alanında değil, diğer spor dallarında da faaliyet göstererek geniş bir spor
-              yelpazesi sunma hedefi bulunmaktadır.
-            </p>
-            <p>
-              Kuruluşundan bu yana, Darıca İdmanyurdu'nun genç ve dinamik kadrosu, bir araya gelerek kulübü daha da
-              güçlendirmek için yoğun bir çalışma içerisindedir. Takımın antrenörlerinden yönetim kadrosuna kadar
-              herkes, kulübün ortak hedefleri doğrultusunda birlikte çalışmakta ve başarıya ulaşmak için çaba
-              göstermektedir.
-            </p>
-            <p>
-              Darıca İdmanyurdu, sadece spor alanında değil, aynı zamanda topluma katkı sağlamak adına da çeşitli sosyal
-              sorumluluk projelerine imza atmaktadır. Gençleri sporla buluşturmak, onları kötü alışkanlıklardan uzak
-              tutmak ve sağlıklı bir yaşam tarzını teşvik etmek, kulübün önemli amaçları arasında yer almaktadır.
-            </p>
-            <p>
-              Sonuç olarak, Darıca İdmanyurdu genç yaşına rağmen hızlı bir şekilde büyüyerek, spor dünyasında kendine
-              sağlam bir yer edinmeye başlamıştır. Kuruluşundan bu yana gösterdiği başarılar ve topluma katkılarıyla
-              gelecekte de önemli bir rol oynaması beklenmektedir.
-            </p>
-
-          </div>
-          <div class="col-xl-5 align-self-center">
-            <img src="img/diy.png" class="img-fluid d-block  p-3" alt="">
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-
-
-
-
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-    crossorigin="anonymous"></script>
 </body>
-
 </html>
