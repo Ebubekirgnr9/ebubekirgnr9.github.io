@@ -3,15 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MADAM && MÖSYÖ İÇİİN TASARLANIYOR</title>
-  
+    <title>Madam && Mösyö</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fafafa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            text-align: center;
+            color: #333;
+        }
+
+        .names-container {
+            display: flex;
+            gap: 4rem;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4rem;
+        }
+
+        .name {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 8px;
+            color: #333;
+        }
+
+        .separator {
+            font-size: 1.5rem;
+            color: #999;
+            font-weight: 300;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: #666;
+            letter-spacing: 4px;
+            font-weight: 300;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+            padding: 1rem 0;
+        }
+
+        .status::before,
+        .status::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40px;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .status::before {
+            left: -60px;
+        }
+
+        .status::after {
+            right: -60px;
+        }
+
+        @media (max-width: 768px) {
+            .names-container {
+                flex-direction: column;
+                gap: 2rem;
+            }
+
+            .name {
+                font-size: 2rem;
+            }
+
+            .separator {
+                transform: rotate(90deg);
+            }
+
+            .status::before,
+            .status::after {
+                width: 20px;
+            }
+
+            .status::before {
+                left: -35px;
+            }
+
+            .status::after {
+                right: -35px;
+            }
+        }
+    </style>
 </head>
 <body>
     <div class="container">
-        <h1 class="title">MADAM && MÖSYÖ İÇİİN TASARLANIYOR</h1>
+        <div class="names-container">
+            <div class="name">MADAM</div>
+            <div class="separator">&&</div>
+            <div class="name">MÖSYÖ</div>
+        </div>
         
-      
-        
-       
+        <div class="status">Tasarım Aşamasında</div>
+    </div>
 </body>
 </html>
