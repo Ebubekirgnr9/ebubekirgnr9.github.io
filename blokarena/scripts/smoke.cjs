@@ -161,7 +161,9 @@ const check = (name, cond, extra = '') => {
     await shot('11-odaya-katil');
     await page.getByText('Vazgeç').first().click();
     await sleep(400);
-    await tid('invite-f3').click({ force: true }).catch(() => {});
+    await tid('friends-open').click();
+    await sleep(400);
+    await shot('11b-arkadaslar');
     await tid('invite-f1').click();
     await sleep(1400);
     await shot('12-davet');
@@ -235,8 +237,11 @@ const check = (name, cond, extra = '') => {
   await safe('Arena alt sekmeleri', async () => {
     await page.goto(base + '/arena');
     await sleep(1500);
-    await tid('arena-tab-items').click();
+    await tid('open-items').click();
     await sleep(700);
+    await shot('25a-magaza-kostum');
+    await tid('store-tab-extra').click();
+    await sleep(500);
     await shot('25-karakter-itemler');
     const gold0 = await readNum('cur-gold');
     await tid('item-head_crown').click();
@@ -248,25 +253,23 @@ const check = (name, cond, extra = '') => {
     await tid('buy-head_horns').click();
     await sleep(600);
     check('Elmasla item satın alındı', await vis('act-head_horns'));
-    await tid('slot-weapon').click();
-    await sleep(400);
     await tid('act-weapon_steel').click();
     await sleep(500);
-    await tid('slot-armor').click();
+    await tid('store-tab-costume').click();
+    await sleep(300);
     await tid('buy-armor_chain').click();
     await sleep(500);
     await shot('27-item-satin-alindi');
-    await tid('arena-tab-skills').click();
+    await tid('store-tab-skills').click();
     await sleep(700);
     await shot('28-yetenekler');
-    await tid('unlock-blast').click();
-    await sleep(500);
+    if (await vis('unlock-blast')) { await tid('unlock-blast').click(); await sleep(500); }
     await tid('equip-blast').click();
     await sleep(400);
     await tid('upgrade-ice').click();
     await sleep(500);
     await shot('29-yetenek-guncel');
-    await tid('arena-tab-boxes').click();
+    await tid('store-tab-boxes').click();
     await sleep(700);
     await shot('30-kutular');
     const b0 = await readNum('box-count-bronze');

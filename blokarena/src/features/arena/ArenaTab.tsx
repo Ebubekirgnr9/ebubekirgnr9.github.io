@@ -2,10 +2,15 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Share, Text, TextInput, View } from 'react-native';
-import { Character } from '../../components/character/Character';
+import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet } from 'react-native';
+import { Character, Pedestal } from '../../components/character/Character';
+import { CoinIcon, Icon, TrophyIcon } from '../../components/ui/Icon';
+import { Surface3D } from '../../components/ui/Surface3D';
+import { CurrencyPill, ProgressBar, RoundIconButton } from '../../components/ui/Primitives';
 import { Button3D } from '../../components/ui/Button3D';
 import { Avatar, Overlay, Panel, T, useToast } from '../../components/ui/Primitives';
-import { computeStats } from '../../data/catalog';
+import { computeStats, levelFromXp, xpForLevel } from '../../data/catalog';
 import { useProfile } from '../../hooks/useServices';
 import { useInventory } from '../../hooks/useServices';
 import { matchmaking, type Friend, type Opponent } from '../../services';
@@ -18,9 +23,12 @@ type Flow =
   | { kind: 'searching'; title: string; subtitle: string }
   | { kind: 'room'; code: string }
   | { kind: 'join' }
+  | { kind: 'friends' }
   | { kind: 'found'; opponent: Opponent; countdown: number };
 
-export function ArenaTab() {
+export type ArenaTabKey = 'arena' | 'items' | 'skills' | 'boxes';
+
+export function ArenaTab({ onTab }: { onTab: (t: ArenaTabKey) => void }) {
   const p = useTheme();
   const profile = useProfile();
   const inv = useInventory();
@@ -117,36 +125,111 @@ export function ArenaTab() {
 
   const power = computeStats(inv.equipped, inv.skillLevels).power;
 
-  return (
-    <View style={{ gap: 14 }}>
-      {toastNode}
-      <CharacterStage />
+  const lvl = levelFromXp(profile.xp);
+  const sh = { textShadowColor: 'rgba(15,33,56,0.85)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 4 } as const;
+  const friendsOnline = friends.filter((f) => f.online).length;
 
-      <Button3D label="Hızlı 1v1 Maç" variant="coral" size="lg" icon="swords" fullWidth onPress={quick} testID="quick-match" />
-      <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Button3D label="Oda Kur" variant="emerald" icon="plus" style={{ flex: 1 }} onPress={createRoom} testID="create-room" />
-        <Button3D label="Odaya Katıl" variant="navy" icon="door" style={{ flex: 1 }} onPress={() => { setJoinError(null); setFlow({ kind: 'join' }); }} testID="join-room" />
+  return (
+    <View style={{ flex: 1 }}>
+      <LinearGradient colors={['#3FB6C4', '#4A8FD9', '#6A5FD0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      {toastNode}
+      {/* Üst bar */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 6 }}>
+        <RoundIconButton icon="gear" onPress={() => router.navigate('/settings')} testID="arena-settings" />
+        <RoundIconButton icon="back" onPress={() => router.navigate('/')} testID="back-btn" />
+        <RoundIconButton icon="users" badge={friendsOnline || undefined} onPress={() => setFlow({ kind: 'friends' })} testID="friends-open" />
+        <View style={{ flex: 1 }} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(220,236,252,0.85)', borderRadius: 22, padding: 4, paddingRight: 12 }}>
+          <CurrencyPill kind="gold" value={profile.gold} />
+          <CurrencyPill kind="gems" value={profile.gems} />
+          <View style={{ width: 1.5, height: 28, backgroundColor: '#9CB8D4' }} />
+          <View style={{ backgroundColor: '#3D8BD9', borderRadius: 10, paddingHorizontal: 7, paddingVertical: 3, borderBottomWidth: 3, borderColor: '#1B63BD' }}>
+            <Text style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>Lv. {lvl}</Text>
+          </View>
+          <View style={{ width: 90, gap: 3 }}>
+            <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 13 }} numberOfLines={1}>{profile.name}</Text>
+            <ProgressBar value={(profile.xp - xpForLevel(lvl)) / (xpForLevel(lvl + 1) - xpForLevel(lvl))} height={7} />
+          </View>
+        </View>
       </View>
 
-      <Panel>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-          <T style={{ fontWeight: '900', fontSize: 17 }}>Arkadaşlar</T>
-          <T muted style={{ fontSize: 12, fontWeight: '800' }}>{friends.filter((f) => f.online).length} çevrimiçi</T>
+      <View style={{ flex: 1, flexDirection: 'row', gap: 22, paddingHorizontal: 22, paddingTop: 8, paddingBottom: 12 }}>
+        {/* Sol: karakter kartı */}
+        <View style={{ width: 300, justifyContent: 'center' }}>
+          <View style={{ flex: 1, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.22)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.45)', alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' }}>
+            <LinearGradient colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']} style={{ position: 'absolute', top: 0, left: 60, right: 60, height: '75%' }} />
+            <View style={{ position: 'absolute', top: 10, right: 10, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 3 }}>
+              <TrophyIcon size={16} />
+              <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 14 }}>{profile.trophies.toLocaleString('tr-TR')}</Text>
+            </View>
+            <View style={{ position: 'absolute', bottom: 34 }}><Pedestal width={190} /></View>
+            <View style={{ marginBottom: 54 }} testID="character-stage"><Character equipped={inv.equipped} size={190} tint={profile.avatarColor} /></View>
+            <View style={{ position: 'absolute', bottom: 8, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 5, borderBottomWidth: 3, borderColor: '#9CC3E4' }}>
+              <View>
+                <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 14 }}>BEN</Text>
+                <Text style={{ color: '#5B6B7F', fontWeight: '700', fontSize: 11 }} numberOfLines={1}>{profile.name} · Güç {power}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                <TrophyIcon size={18} />
+                <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 18 }}>{profile.trophies.toLocaleString('tr-TR')}</Text>
+              </View>
+            </View>
+          </View>
         </View>
-        {friends.map((f, i) => (
-          <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: i === 0 ? 0 : 1, borderColor: p.border }} testID={`friend-${f.id}`}>
-            <View>
-              <Avatar name={f.name} color={['#3D8BD9', '#16A36E', '#7B61C9', '#F5B731', '#1FA3A8'][i % 5]!} size={38} />
-              <View style={{ position: 'absolute', right: -2, bottom: -2, width: 13, height: 13, borderRadius: 7, backgroundColor: f.online ? '#16A36E' : '#8795A8', borderWidth: 2, borderColor: p.card }} />
+
+        {/* Sağ: başlık + aksiyonlar */}
+        <View style={{ flex: 1, justifyContent: 'center', gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 42, fontWeight: '900', color: '#F5B731', letterSpacing: 0.5, ...sh }}>1v1 <Text style={{ color: '#fff' }}>ARENA</Text></Text>
+            <TrophyIcon size={38} />
+          </View>
+          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13.5, marginTop: -6, ...sh }}>Random eşleş, oda kur veya koda katıl — rakibini sistemde bul.</Text>
+
+          <Surface3D testID="quick-match" colors={['#FFC83D', '#F29A12']} edge="#B56B05" radius={22} depth={7} onPress={quick} hapticKind="medium" faceStyle={{ height: 70, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+            <Icon name="swords" size={36} color="#7A4A00" />
+            <Text style={{ fontSize: 30, fontWeight: '900', color: '#fff', letterSpacing: 0.5, textShadowColor: 'rgba(122,74,0,0.8)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 }}>HEMEN OYNA</Text>
+            <View style={{ position: 'absolute', top: 6, right: 12, backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 9, paddingHorizontal: 8, paddingVertical: 1 }}>
+              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#7A4A00' }}>MATCH</Text>
+            </View>
+          </Surface3D>
+
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Surface3D testID="create-room" colors={['#3D95EE', '#1B63BD']} edge="#0F3C78" radius={20} depth={6} onPress={createRoom} faceStyle={{ height: 68, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
+                <Icon name="swords" size={30} color="#fff" />
+                <View>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 15, lineHeight: 17 }}>DÜELLO{'\n'}OLUŞTUR</Text>
+                  <Text style={{ color: '#CFE4FA', fontWeight: '700', fontSize: 11.5 }}>Oda Kur</Text>
+                </View>
+                <View style={{ position: 'absolute', top: 5, right: 8, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 8, paddingHorizontal: 6 }}><Text style={{ fontSize: 9.5, fontWeight: '900', color: '#1B63BD' }}>CREATE</Text></View>
+              </Surface3D>
             </View>
             <View style={{ flex: 1 }}>
-              <T style={{ fontWeight: '800' }}>{f.name}</T>
-              <T muted style={{ fontSize: 11.5, fontWeight: '700' }}>Sv. {f.level} · {f.trophies} kupa · {f.lastSeen}</T>
+              <Surface3D testID="join-room" colors={['#F0584A', '#C4291C']} edge="#7A150C" radius={20} depth={6} onPress={() => { setJoinError(null); setFlow({ kind: 'join' }); }} faceStyle={{ height: 68, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14 }}>
+                <Icon name="door" size={30} color="#fff" />
+                <View>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 15, lineHeight: 17 }}>DÜELLOYA{'\n'}KATIL</Text>
+                  <Text style={{ color: '#FFD9D4', fontWeight: '700', fontSize: 11.5 }}>Koda Katıl</Text>
+                </View>
+                <View style={{ position: 'absolute', top: 5, right: 8, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 8, paddingHorizontal: 6 }}><Text style={{ fontSize: 9.5, fontWeight: '900', color: '#C4291C' }}>JOIN</Text></View>
+              </Surface3D>
             </View>
-            <Button3D label="Düelloya Davet Et" size="sm" variant={f.online ? 'gold' : 'slate'} disabled={!f.online} onPress={() => void invite(f)} testID={`invite-${f.id}`} />
           </View>
-        ))}
-      </Panel>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 18, padding: 8, borderBottomWidth: 4, borderColor: '#C4DBEE' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#FBE0DC', alignItems: 'center', justifyContent: 'center' }}><CoinIcon size={26} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 15 }}>MAĞAZA</Text>
+              <Text style={{ color: '#5B6B7F', fontWeight: '700', fontSize: 11.5 }} numberOfLines={1}>Kostüm · Ekstra Parça · Yetenek</Text>
+            </View>
+            {([['items', 'Karakter'], ['skills', 'Yetenekler'], ['boxes', 'Kutular']] as const).map(([k, label]) => (
+              <Surface3D key={k} testID={`open-${k}`} colors={['#EAF4FD', '#D3E6F7']} edge="#A9C6DF" radius={12} depth={4} onPress={() => onTab(k)} faceStyle={{ paddingHorizontal: 12, paddingVertical: 8 }}>
+                <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 12 }}>{label}</Text>
+              </Surface3D>
+            ))}
+          </View>
+        </View>
+      </View>
 
       {/* Aramalar / oda / katıl / bulundu */}
       <Overlay visible={flow.kind !== 'none'} dismissable={false}>
@@ -202,6 +285,25 @@ export function ArenaTab() {
               </View>
             </>
           )}
+          {flow.kind === 'friends' && (
+            <View style={{ alignSelf: 'stretch', gap: 4, minWidth: 360 }}>
+              <T style={{ fontSize: 20, fontWeight: '900' }}>Arkadaşlar <T muted style={{ fontSize: 12, fontWeight: '800' }}>· {friendsOnline} çevrimiçi</T></T>
+              {friends.map((f, i) => (
+                <View key={f.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderTopWidth: i === 0 ? 0 : 1, borderColor: p.border }} testID={`friend-${f.id}`}>
+                  <View>
+                    <Avatar name={f.name} color={['#3D8BD9', '#16A36E', '#7B61C9', '#F5B731', '#1FA3A8'][i % 5]!} size={34} />
+                    <View style={{ position: 'absolute', right: -2, bottom: -2, width: 12, height: 12, borderRadius: 6, backgroundColor: f.online ? '#16A36E' : '#8795A8', borderWidth: 2, borderColor: p.card }} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <T style={{ fontWeight: '800' }}>{f.name}</T>
+                    <T muted style={{ fontSize: 11.5, fontWeight: '700' }}>Sv. {f.level} · {f.trophies} kupa · {f.lastSeen}</T>
+                  </View>
+                  <Button3D label="Davet Et" size="sm" variant={f.online ? 'gold' : 'slate'} disabled={!f.online} onPress={() => void invite(f)} testID={`invite-${f.id}`} />
+                </View>
+              ))}
+              <Button3D label="Kapat" variant="sky" size="sm" onPress={cancel} />
+            </View>
+          )}
           {flow.kind === 'found' && <FoundView opponent={flow.opponent} countdown={flow.countdown} myPower={power} />}
         </View>
       </Overlay>
@@ -235,3 +337,4 @@ function FoundView({ opponent, countdown, myPower }: { opponent: Opponent; count
     </>
   );
 }
+
