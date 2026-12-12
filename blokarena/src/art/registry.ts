@@ -5,6 +5,8 @@ export const ART: Record<string, number> = {
   'card_arena': require('../../assets/art/card_arena.webp'),
   'card_endless': require('../../assets/art/card_endless.webp'),
   'card_solo': require('../../assets/art/card_solo.webp'),
+  'items/head_cap': require('../../assets/art/items/head_cap.webp'),
+  'items/head_helmet': require('../../assets/art/items/head_helmet.webp'),
   'lobby_bg': require('../../assets/art/lobby_bg.webp'),
   'login_bg': require('../../assets/art/login_bg.webp'),
   'logo': require('../../assets/art/logo.webp'),
