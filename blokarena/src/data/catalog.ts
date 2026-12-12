@@ -49,9 +49,14 @@ export interface ItemDef {
   price: Price;
   /** Karakter bileşenindeki görsel anahtarı. */
   visual: string;
+  /** Seri eşyalar için [ana, vurgu, kenar] renkleri. */
+  palette?: [string, string, string];
+  series?: 'hero' | 'anime';
 }
 
 const b = (attackPct = 0, maxHp = 0, scorePct = 0): Bonuses => ({ attackPct, maxHp, scorePct });
+
+import { SERIES_ITEMS } from './seriesItems';
 
 export const ITEMS: ItemDef[] = [
   { id: 'head_cap', slot: 'head', name: 'Deri Başlık', rarity: 'common', bonuses: b(0, 10), price: { currency: 'gold', amount: 150 }, visual: 'cap' },
@@ -89,6 +94,8 @@ export const ITEMS: ItemDef[] = [
   { id: 'aura_violet', slot: 'aura', name: 'Mor Girdap', rarity: 'epic', bonuses: b(8, 12, 10), price: { currency: 'gems', amount: 80 }, visual: 'violet' },
   { id: 'aura_rainbow', slot: 'aura', name: 'Gökkuşağı', rarity: 'legendary', bonuses: b(8, 20, 20), price: { currency: 'gems', amount: 230 }, visual: 'rainbow' },
 ];
+
+ITEMS.push(...SERIES_ITEMS);
 
 const ITEM_BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 export const getItem = (id: string): ItemDef => {

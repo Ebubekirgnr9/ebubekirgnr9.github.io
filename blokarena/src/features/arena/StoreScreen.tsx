@@ -36,6 +36,7 @@ export function StoreScreen({ initial, onBack }: { initial: StoreTab; onBack: ()
   const inv = useInventory();
   const profile = useProfile();
   const [tab, setTab] = useState<StoreTab>(initial);
+  const [series, setSeries] = useState<'all' | 'classic' | 'hero' | 'anime'>('all');
   const [preview, setPreview] = useState<Record<Slot, string | null>>({ head: null, armor: null, weapon: null, aura: null });
   const { toastNode, show } = useToast();
   const lvl = levelFromXp(profile.xp);
@@ -67,7 +68,9 @@ export function StoreScreen({ initial, onBack }: { initial: StoreTab; onBack: ()
     }
   };
 
-  const items = tab === 'costume' || tab === 'extra' ? ITEMS.filter((i) => SLOTS_OF[tab].includes(i.slot)) : [];
+  const items = tab === 'costume' || tab === 'extra'
+    ? ITEMS.filter((i) => SLOTS_OF[tab].includes(i.slot) && (series === 'all' || (series === 'classic' ? !i.series : i.series === series)))
+    : [];
 
   return (
     <View style={{ flex: 1 }}>
@@ -136,6 +139,15 @@ export function StoreScreen({ initial, onBack }: { initial: StoreTab; onBack: ()
           </View>
           <View style={{ flex: 1, backgroundColor: 'rgba(235,245,255,0.78)', borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}>
             <ScrollView key={tab} contentContainerStyle={{ padding: 12 }} showsVerticalScrollIndicator={false}>
+              {(tab === 'costume' || tab === 'extra') && (
+                <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
+                  {([['all', 'Tümü'], ['classic', 'Klasik'], ['hero', 'Kahraman Serisi'], ['anime', 'Anime Serisi']] as const).map(([k, label]) => (
+                    <Pressable key={k} testID={`series-${k}`} onPress={() => setSeries(k)} style={{ paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, backgroundColor: series === k ? '#0F2138' : '#fff', borderWidth: 1.5, borderColor: '#B9D3EA' }}>
+                      <Text style={{ fontWeight: '900', fontSize: 12, color: series === k ? '#fff' : '#0F2138' }}>{label}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
               {(tab === 'costume' || tab === 'extra') && (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                   {items.map((it) => {
