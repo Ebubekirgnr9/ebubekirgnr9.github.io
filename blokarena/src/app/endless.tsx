@@ -34,7 +34,7 @@ function RecordBadge({ label }: { label: string }) {
 export default function EndlessScreen() {
   const p = useTheme();
   const records = useEndless();
-  const cs = useCellSize(400);
+  const cs = useCellSize(16, 300);
   const gameRef = useRef<BlockGameHandle>(null);
   const seed = useMemo(() => (Date.now() & 0x7fffffff) >>> 0, []);
   const startBest = useRef(records.allTimeBest).current;
@@ -73,7 +73,9 @@ export default function EndlessScreen() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8 }}>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ width: 250, justifyContent: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8 }}>
         <RoundIconButton icon="back" onPress={() => router.back()} testID="back-btn" />
         <View style={{ flex: 1 }}>
           <T style={{ fontSize: 20, fontWeight: '900' }}>Sonsuz Mod</T>
@@ -82,7 +84,7 @@ export default function EndlessScreen() {
         <Icon name="infinity" size={28} color={p.text} />
       </View>
 
-      <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+      <View style={{ paddingHorizontal: 14, paddingBottom: 10 }}>
         <Panel pad={12}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <View>
@@ -93,12 +95,12 @@ export default function EndlessScreen() {
             </View>
             {beatLive && <RecordBadge label="YENİ REKOR!" />}
           </View>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 8 }}>
-            <View style={{ flex: 1, backgroundColor: p.inputBg, borderRadius: 14, padding: 8 }}>
+          <View style={{ gap: 8, marginTop: 8 }}>
+            <View style={{ backgroundColor: p.inputBg, borderRadius: 14, padding: 8 }}>
               <T muted style={{ fontSize: 10.5, fontWeight: '800' }}>BUGÜNÜN EN İYİSİ</T>
               <T style={{ fontWeight: '900', fontSize: 17 }} testID="daily-best">{fmt(dailyShown)}</T>
             </View>
-            <View style={{ flex: 1, backgroundColor: p.inputBg, borderRadius: 14, padding: 8 }}>
+            <View style={{ backgroundColor: p.inputBg, borderRadius: 14, padding: 8 }}>
               <T muted style={{ fontSize: 10.5, fontWeight: '800' }}>TÜM ZAMANLAR REKORU</T>
               <T style={{ fontWeight: '900', fontSize: 17 }} testID="all-time-best">{fmt(bestShown)}</T>
             </View>
@@ -106,6 +108,8 @@ export default function EndlessScreen() {
         </Panel>
       </View>
 
+      </View>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <BlockGame
         key={round}
         ref={gameRef}
@@ -118,6 +122,9 @@ export default function EndlessScreen() {
         onBonusScore={add}
         onNoMoves={onNoMoves}
       />
+
+      </View>
+      </View>
 
       <Overlay visible={!!over} dismissable={false}>
         <View style={{ backgroundColor: p.card, borderRadius: 28, padding: 22, gap: 12, alignItems: 'center', borderBottomWidth: 6, borderColor: p.cardEdge }} testID="endless-over">

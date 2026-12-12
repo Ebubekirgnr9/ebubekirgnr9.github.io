@@ -18,7 +18,7 @@ const check = (name, cond, extra = '') => {
   const server = createServer().listen(0);
   const base = `http://localhost:${server.address().port}`;
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) logs.push(`[${m.type()}] ${m.text()}`); });
   page.on('pageerror', (e) => logs.push(`[pageerror] ${e.stack || e.message}`));
@@ -66,7 +66,7 @@ const check = (name, cond, extra = '') => {
   await sleep(1800);
   check('E-posta ile kayıt sonrası ana sayfa', await vis('mode-arena'));
   check('Oyuncu adı korundu', (await tid('player-name').innerText()).length > 0);
-  await tid('tab-settings').click();
+  await tid('settings-btn').click();
   await sleep(600);
   check('Hesap bilgisi görünüyor', (await tid('account-info').innerText()).includes('Deniz'));
   await tid('signout-btn').click();
@@ -296,7 +296,7 @@ const check = (name, cond, extra = '') => {
     await sleep(600);
     await shot('35-ayarlar-koyu');
     await tid('haptics-toggle').click();
-    await tid('tab-index').click();
+    await tid('back-btn').click();
     await sleep(900);
     await shot('36-ana-sayfa-koyu');
     await tid('mode-solo').click();

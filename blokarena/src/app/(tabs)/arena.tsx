@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { CurrencyPill, Segmented } from '../../components/ui/Primitives';
@@ -16,7 +17,7 @@ export default function ArenaScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title="1v1 VS Arena"
+        title="1v1 VS Arena" onBack={() => router.navigate('/')}
         subtitle="Düello, karakter ve ödüller"
         right={
           <View style={{ flexDirection: 'row', gap: 6 }}>

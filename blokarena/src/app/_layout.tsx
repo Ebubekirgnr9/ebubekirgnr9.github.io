@@ -13,7 +13,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const p = useTheme();
   return (
     <View style={{ flex: 1, backgroundColor: p.isDark ? '#050D18' : '#B7D4EC', alignItems: 'center' }}>
-      <View style={{ flex: 1, width: '100%', maxWidth: 480, overflow: 'hidden', backgroundColor: p.bg }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 1100, overflow: 'hidden', backgroundColor: p.bg }}>
         <StatusBar style={p.isDark ? 'light' : 'dark'} />
         {children}
       </View>
@@ -44,7 +44,7 @@ export default function RootLayout() {
   if (!ready) {
     return (
       <View style={{ flex: 1, backgroundColor: '#0F2138', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
-        <Text style={{ color: '#fff', fontSize: 28, fontWeight: '900' }}>Blok Arena</Text>
+        <Text style={{ color: '#fff', fontSize: 28, fontWeight: '900' }}>MADABLOX</Text>
         <ActivityIndicator color="#F5B731" />
       </View>
     );

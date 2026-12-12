@@ -54,9 +54,8 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
   const p = useTheme();
   const inv = useInventory();
   const profile = useProfile();
-  const { width: winW } = useWindowDimensions();
-  const sceneW = Math.min(winW, 480);
-  const cs = useCellSize(505);
+  const sceneW = 340;
+  const cs = useCellSize(16, sceneW + 150);
   const { toastNode, show } = useToast();
   const emptyBoard = useMemo(() => createEmptyBoard(), []);
 
@@ -338,8 +337,10 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
   return (
     <Screen>
       {toastNode}
-      {/* ÜST SAVAŞ SAHNESİ */}
-      <View style={{ borderBottomLeftRadius: 30, borderBottomRightRadius: 30, overflow: 'hidden', borderBottomWidth: 6, borderColor: '#07111F', boxShadow: '0 10px 20px rgba(8,20,38,0.3)' }}>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ width: sceneW, justifyContent: 'center' }}>
+      {/* SAVAŞ SAHNESİ */}
+      <View style={{ borderRadius: 26, overflow: 'hidden', borderBottomWidth: 6, borderColor: '#07111F', boxShadow: '0 10px 20px rgba(8,20,38,0.3)' }}>
         <LinearGradient colors={['#2F5384', '#142B47']} style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Pressable onPress={() => setExitAsk(true)} testID="battle-exit" hitSlop={10} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
@@ -401,25 +402,8 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
         </LinearGradient>
       </View>
 
-      {/* TAHTA */}
-      <View style={{ alignItems: 'center', marginTop: 10 }}>
-        <BlockGame
-          ref={gameRef}
-          initialBoard={emptyBoard}
-          seed={hashSeed(matchSeed, 1, 9)}
-          getWeights={getWeights}
-          cs={cs}
-          trayHeight={84}
-          disabled={phase !== 'playing'}
-          getScoreMultiplier={getMult}
-          onMove={onMove}
-          onBonusScore={onBonus}
-          onNoMoves={onNoMoves}
-        />
-      </View>
-
       {/* YETENEK BUTONLARI */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 6 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8, paddingHorizontal: 6 }}>
         {mySkills.length === 0 && <T muted style={{ fontSize: 12, fontWeight: '700' }}>Yetenek kuşanmadın — Arena › Yetenekler</T>}
         {mySkills.map((id) => {
           const def = getSkill(id);
@@ -450,17 +434,36 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
         })}
       </View>
 
+      </View>
+      {/* TAHTA */}
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <BlockGame
+          ref={gameRef}
+          initialBoard={emptyBoard}
+          seed={hashSeed(matchSeed, 1, 9)}
+          getWeights={getWeights}
+          cs={cs}
+          disabled={phase !== 'playing'}
+          getScoreMultiplier={getMult}
+          onMove={onMove}
+          onBonusScore={onBonus}
+          onNoMoves={onNoMoves}
+        />
+      </View>
+
+      </View>
+
       {/* Banner / saldırı yazısı */}
       {banner && (
-        <Animated.View key={banner.key} entering={ZoomIn.duration(260)} exiting={FadeOut.duration(180)} style={{ position: 'absolute', top: 270, left: 0, right: 0, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
-          <View style={{ backgroundColor: banner.color, paddingHorizontal: 28, paddingVertical: 10, borderRadius: 20, borderBottomWidth: 5, borderColor: 'rgba(0,0,0,0.3)', alignItems: 'center', boxShadow: '0 12px 24px rgba(0,0,0,0.35)' }} testID="banner">
-            <Text style={{ color: '#fff', fontSize: 30, fontWeight: '900', letterSpacing: 1 }}>{banner.title}</Text>
+        <Animated.View key={banner.key} entering={ZoomIn.duration(260)} exiting={FadeOut.duration(180)} style={{ position: 'absolute', top: 110, left: 0, width: sceneW, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
+          <View style={{ backgroundColor: banner.color, paddingHorizontal: 22, paddingVertical: 8, borderRadius: 20, borderBottomWidth: 5, borderColor: 'rgba(0,0,0,0.3)', alignItems: 'center', boxShadow: '0 12px 24px rgba(0,0,0,0.35)' }} testID="banner">
+            <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', letterSpacing: 1 }}>{banner.title}</Text>
             {!!banner.sub && <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: 14, fontWeight: '800' }}>{banner.sub}</Text>}
           </View>
         </Animated.View>
       )}
       {attackLabel && (
-        <Animated.View key={attackLabel.key} entering={ZoomIn.duration(200)} exiting={FadeOut.duration(150)} style={{ position: 'absolute', top: 262, left: 0, right: 0, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
+        <Animated.View key={attackLabel.key} entering={ZoomIn.duration(200)} exiting={FadeOut.duration(150)} style={{ position: 'absolute', top: 100, left: 0, width: sceneW, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
           <Text style={{ color: attackLabel.color, fontSize: 36, fontWeight: '900', letterSpacing: 1.5, textShadowColor: 'rgba(8,20,38,0.8)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 4 }} testID="attack-label">{attackLabel.text}</Text>
         </Animated.View>
       )}

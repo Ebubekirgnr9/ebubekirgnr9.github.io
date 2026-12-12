@@ -30,7 +30,7 @@ function PowerupButton({ id, icon, count, active, onPress }: { id: PowerupId; ic
   const def = POWERUPS.find((x) => x.id === id)!;
   const p = useTheme();
   return (
-    <View style={{ alignItems: 'center', gap: 4, width: 92 }}>
+    <View style={{ alignItems: 'center', gap: 4, width: 76 }}>
       <Surface3D
         testID={`pu-${id}`}
         colors={active ? ['#EE6A59', '#D63B2B'] : p.isDark ? ['#2C4F7C', '#20406A'] : ['#FFFFFF', '#E3EFFA']}
@@ -55,7 +55,7 @@ function PlayScreen({ level, onRetry }: { level: number; onRetry: () => void }) 
   const cfg = useMemo(() => getLevelConfig(level), [level]);
   const initialBoard = useMemo(() => buildLevelBoard(cfg), [cfg]);
   const inv = useInventory();
-  const cs = useCellSize(420);
+  const cs = useCellSize(16, 300);
   const gameRef = useRef<BlockGameHandle>(null);
   const { toastNode, show } = useToast();
 
@@ -143,7 +143,9 @@ function PlayScreen({ level, onRetry }: { level: number; onRetry: () => void }) 
   return (
     <Screen>
       {toastNode}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 8 }}>
+      <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ width: 250, justifyContent: 'center' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 8 }}>
         <RoundIconButton icon="back" onPress={() => router.back()} testID="back-btn" />
         <View style={{ flex: 1 }}>
           <T style={{ fontSize: 20, fontWeight: '900' }} testID="level-title">Seviye {level}</T>
@@ -152,7 +154,7 @@ function PlayScreen({ level, onRetry }: { level: number; onRetry: () => void }) 
         <RoundIconButton icon="refresh" onPress={onRetry} testID="restart-btn" />
       </View>
 
-      <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+      <View style={{ paddingHorizontal: 14, paddingBottom: 10 }}>
         <Panel pad={12}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
             <View>
@@ -179,6 +181,14 @@ function PlayScreen({ level, onRetry }: { level: number; onRetry: () => void }) 
         </Panel>
       </View>
 
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 0, marginTop: 4 }}>
+        <PowerupButton id="bomb" icon="bomb" count={inv.powerups.bomb} active={mode === 'bomb'} onPress={() => void usePu('bomb')} />
+        <PowerupButton id="single" icon="target" count={inv.powerups.single} active={mode === 'single'} onPress={() => void usePu('single')} />
+        <PowerupButton id="refresh" icon="refresh" count={inv.powerups.refresh} active={false} onPress={() => void usePu('refresh')} />
+      </View>
+
+      </View>
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       <BlockGame
         ref={gameRef}
         initialBoard={initialBoard}
@@ -193,10 +203,7 @@ function PlayScreen({ level, onRetry }: { level: number; onRetry: () => void }) 
         onNoMoves={onNoMoves}
       />
 
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, marginTop: 14 }}>
-        <PowerupButton id="bomb" icon="bomb" count={inv.powerups.bomb} active={mode === 'bomb'} onPress={() => void usePu('bomb')} />
-        <PowerupButton id="single" icon="target" count={inv.powerups.single} active={mode === 'single'} onPress={() => void usePu('single')} />
-        <PowerupButton id="refresh" icon="refresh" count={inv.powerups.refresh} active={false} onPress={() => void usePu('refresh')} />
+      </View>
       </View>
 
       <Overlay visible={modal === 'complete'} dismissable={false}>

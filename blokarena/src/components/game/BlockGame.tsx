@@ -50,7 +50,6 @@ interface Props {
   onNoMoves?: () => void;
   onInvalid?: () => void;
   /** Parça tepsisi yüksekliği. */
-  trayHeight?: number;
 }
 
 interface DragState {
@@ -65,10 +64,9 @@ const LIFT = 1.35; // parmağın üstünde bırakılan boşluk (hücre cinsinden
 function BlockGameInner(props: Props) {
   const {
     ref, initialBoard, seed, getWeights, cs, targetMode = 'none', disabled, getScoreMultiplier,
-    onMove, onBonusScore, onTargetResult, onNoMoves, onInvalid, trayHeight = 104,
+    onMove, onBonusScore, onTargetResult, onNoMoves, onInvalid,
   } = props;
   const p = useTheme();
-  const { width: winW } = useWindowDimensions();
 
   const [session, setSession] = useState<Session>(() => createSession(initialBoard, seed, getWeights()));
   const sessionRef = useRef(session);
@@ -337,11 +335,13 @@ function BlockGameInner(props: Props) {
     if (targetMode === 'none') setHoverTarget(null);
   }, [targetMode]);
 
-  const traySlotW = Math.min(winW - 40, cs * BOARD_SIZE + BOARD_PAD * 2) / 3;
+  const boardPx = cs * BOARD_SIZE + BOARD_PAD * 2;
+  const traySlotW = Math.max(96, Math.min(132, cs * 3));
+  const traySlotH = boardPx / 3;
   const dragPiece: Piece | null = drag ? session.hand[drag.index] ?? null : null;
 
   return (
-    <View ref={rootRef} onLayout={() => setTimeout(measure, 30)} style={{ alignItems: 'center' }} collapsable={false}>
+    <View ref={rootRef} onLayout={() => setTimeout(measure, 30)} style={{ flexDirection: 'row', alignItems: 'center' }} collapsable={false}>
       <Animated.View style={shakeStyle}>
         <GestureDetector gesture={boardTap}>
           <View collapsable={false}>
@@ -371,14 +371,14 @@ function BlockGameInner(props: Props) {
       )}
 
       {/* Parça tepsisi */}
-      <View style={{ flexDirection: 'row', height: trayHeight, marginTop: 14, width: traySlotW * 3, opacity: targetMode !== 'none' ? 0.45 : 1 }}>
+      <View style={{ flexDirection: 'column', height: boardPx, marginLeft: 12, width: traySlotW, opacity: targetMode !== 'none' ? 0.45 : 1 }}>
         {session.hand.map((piece, i) => (
           <TraySlot
             key={piece?.uid ?? `empty-${i}`}
             index={i}
             piece={piece}
             width={traySlotW}
-            height={trayHeight}
+            height={traySlotH}
             cs={cs}
             selected={selected === i}
             dragging={drag?.index === i}
@@ -424,7 +424,7 @@ function TraySlot({
   const gesture = useCompetingGestures(pan, tap);
 
   const shape = piece ? getShape(piece.shapeId) : null;
-  const ts = shape ? Math.min(cs * 0.64, (width - 26) / shape.w, (height - 26) / shape.h) : 0;
+  const ts = shape ? Math.min(cs * 0.8, (width - 26) / shape.w, (height - 26) / shape.h) : 0;
   const lift = useSharedValue(0);
   useEffect(() => {
     lift.value = withSpring(selected ? -6 : 0, { damping: 12 });

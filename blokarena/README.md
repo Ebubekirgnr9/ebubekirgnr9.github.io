@@ -1,4 +1,6 @@
-# Blok Arena
+# Madablox – Blok Patlat
+
+Oyun **yatay (landscape)** çalışır; alt menü yoktur, gezinme ana sayfadaki butonlarla yapılır.
 
 Expo (React Native + TypeScript + Expo Router) ile yapılmış 3 modlu blok bulmaca oyunu: **1v1 VS Arena**, **Tekli Mod** (1000 seviye) ve **Sonsuz Mod**. Arayüz tamamen Türkçe; iOS, Android ve Expo Web'de çalışır.
 

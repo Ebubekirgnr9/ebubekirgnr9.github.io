@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { Avatar, Panel, Segmented, T } from '../../components/ui/Primitives';
@@ -31,7 +32,7 @@ export default function LeaderboardScreen() {
 
   return (
     <Screen>
-      <ScreenHeader title="Liderlik" subtitle="Dünyanın en iyi oyuncuları" />
+      <ScreenHeader title="Liderlik" onBack={() => router.navigate('/')} subtitle="Dünyanın en iyi oyuncuları" />
       <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
         <Segmented
           testIDPrefix="lb"

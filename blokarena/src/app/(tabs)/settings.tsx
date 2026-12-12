@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Button3D } from '../../components/ui/Button3D';
@@ -49,7 +50,7 @@ export default function SettingsScreen() {
   return (
     <Screen>
       {toastNode}
-      <ScreenHeader title="Ayarlar" subtitle="Görünüm, titreşim ve ilerleme" />
+      <ScreenHeader title="Ayarlar" onBack={() => router.navigate('/')} subtitle="Görünüm, titreşim ve ilerleme" />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }}>
         <Panel>
           <T style={{ fontWeight: '900', fontSize: 16, marginBottom: 10 }}>Tema</T>

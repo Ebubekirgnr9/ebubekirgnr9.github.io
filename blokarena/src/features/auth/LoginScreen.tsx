@@ -1,10 +1,11 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Button3D } from '../../components/ui/Button3D';
 import { StadiumBackground } from '../../components/ui/StadiumBackground';
+import { Character } from '../../components/character/Character';
 import { Surface3D } from '../../components/ui/Surface3D';
+import { useInventory } from '../../hooks/useServices';
 import { auth, game } from '../../services';
 
 function GoogleG() {
@@ -26,13 +27,41 @@ function AppleMark() {
   );
 }
 
+function Glyph({ kind, color = '#5B6B7F' }: { kind: 'mail' | 'lock' | 'eye' | 'eyeoff' | 'user' | 'key'; color?: string }) {
+  const sw = { stroke: color, strokeWidth: 2, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24">
+      {kind === 'mail' && (<><Path {...sw} d="M3 6h18v12H3z" /><Path {...sw} d="M3 7l9 6 9-6" /></>)}
+      {kind === 'lock' && (<><Path {...sw} d="M5 11h14v9H5z" /><Path {...sw} d="M8 11V8a4 4 0 018 0v3" /></>)}
+      {kind === 'user' && (<><Path {...sw} d="M12 12a4 4 0 100-8 4 4 0 000 8z" /><Path {...sw} d="M4 21c0-4 3.5-6 8-6s8 2 8 6" /></>)}
+      {kind === 'key' && (<><Path {...sw} d="M14 10a4 4 0 11-1.2-2.8L21 15l-2 2-2-1-1 1-1.5-1.5L14 14z" /></>)}
+      {(kind === 'eye' || kind === 'eyeoff') && (<><Path {...sw} d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><Path {...sw} d="M12 15a3 3 0 100-6 3 3 0 000 6z" />{kind === 'eyeoff' && <Path {...sw} d="M4 4l16 16" />}</>)}
+    </Svg>
+  );
+}
+
+function Field({ icon, right, ...input }: { icon: 'mail' | 'lock' | 'user'; right?: React.ReactNode } & React.ComponentProps<typeof TextInput>) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, borderRadius: 14, paddingHorizontal: 12, backgroundColor: '#fff', borderWidth: 2, borderColor: '#B9D3EA' }}>
+      <Glyph kind={icon} />
+      <TextInput {...input} placeholderTextColor="#8795A8" style={[{ flex: 1, color: '#0F2138', fontWeight: '700', fontSize: 15, height: 42 }, { outlineStyle: 'none' } as object]} />
+      {right}
+    </View>
+  );
+}
+
+const outlined = { textShadowColor: '#0F2138', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 6 } as const;
+
 export function LoginScreen() {
+  const inv = useInventory();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const finish = async (displayName: string) => {
     if (game.getProfile().name === 'Oyuncu') await game.setPlayerName(displayName);
@@ -40,6 +69,7 @@ export function LoginScreen() {
 
   const social = async (p: 'google' | 'apple') => {
     setError(null);
+    setNotice(null);
     setBusy(p);
     const u = await auth.signInWithProvider(p);
     await finish(u.name);
@@ -48,6 +78,7 @@ export function LoginScreen() {
 
   const submit = async () => {
     setError(null);
+    setNotice(null);
     setBusy('email');
     const res = mode === 'login' ? await auth.signInWithEmail(email, password) : await auth.register(name, email, password);
     setBusy(null);
@@ -55,60 +86,99 @@ export function LoginScreen() {
     else await finish(res.user.name);
   };
 
-  const inputStyle = {
-    height: 50, borderRadius: 14, paddingHorizontal: 14, backgroundColor: '#fff', color: '#0F2138', fontWeight: '700' as const,
-    fontSize: 16, borderWidth: 2, borderColor: '#B9D3EA',
-  };
+  const switchMode = (m: 'login' | 'register') => { setMode(m); setError(null); setNotice(null); };
+  const verb = mode === 'login' ? 'Giriş Yap' : 'Kayıt Ol';
 
   return (
     <View style={{ flex: 1 }}>
       <StadiumBackground />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 22, gap: 14 }} keyboardShouldPersistTaps="handled">
-          <View style={{ alignItems: 'center', marginBottom: 6 }}>
-            <Text style={{ fontSize: 42, fontWeight: '900', color: '#fff', textShadowColor: '#0F2138', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 8 }}>Blok Arena</Text>
-            <Text style={{ color: '#fff', fontWeight: '800', fontSize: 15, textShadowColor: 'rgba(15,33,56,0.7)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 }}>Bulmaca · Düello · Rekor</Text>
+        <ScrollView contentContainerStyle={{ flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, gap: 18 }} keyboardShouldPersistTaps="handled">
+          <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, maxWidth: 420 }}>
+          {/* Logo */}
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 50, fontWeight: '900', color: '#F5B731', letterSpacing: 1, ...outlined }}>MADABLOX</Text>
+            <View style={{ backgroundColor: '#0F2138', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 2, marginTop: -2, transform: [{ rotate: '-2deg' }] }}>
+              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, letterSpacing: 2 }}>BLOK PATLAT</Text>
+            </View>
           </View>
 
-          <View style={{ backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 28, padding: 18, gap: 12, borderBottomWidth: 6, borderColor: '#9CC3E4', boxShadow: '0 16px 30px rgba(8,20,38,0.3)' }}>
-            <View style={{ flexDirection: 'row', backgroundColor: '#D7E8F7', borderRadius: 16, padding: 4 }}>
-              {(['login', 'register'] as const).map((m) => (
-                <Pressable key={m} testID={`auth-mode-${m}`} style={{ flex: 1 }} onPress={() => { setMode(m); setError(null); }}>
-                  <View style={{ paddingVertical: 9, borderRadius: 12, alignItems: 'center', backgroundColor: mode === m ? '#fff' : 'transparent' }}>
-                    <Text style={{ fontWeight: '900', color: mode === m ? '#0F2138' : '#5B6B7F' }}>{m === 'login' ? 'Giriş Yap' : 'Kayıt Ol'}</Text>
-                  </View>
-                </Pressable>
-              ))}
+          {/* Karşılama */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <View style={{ width: 96, height: 118 }}>
+              <Character equipped={inv.equipped} size={112} tint="#E04636" idle />
+            </View>
+            <View style={{ flex: 1, maxWidth: 220 }}>
+              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 25, ...outlined }}>HOŞ GELDİN!</Text>
+              <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13.5, lineHeight: 18, textShadowColor: 'rgba(15,33,56,0.85)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 }}>
+                Rakiplerini bul, blokları patlat ve zirveye tırman!
+              </Text>
+            </View>
+          </View>
+
+          </View>
+          {/* Panel */}
+          <View style={{ width: 400, backgroundColor: 'rgba(240,247,255,0.97)', borderRadius: 28, padding: 12, gap: 8, borderBottomWidth: 6, borderColor: '#9CC3E4', boxShadow: '0 16px 30px rgba(8,20,38,0.3)' }}>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              {(['login', 'register'] as const).map((m) => {
+                const on = mode === m;
+                return (
+                  <Pressable key={m} testID={`auth-mode-${m}`} style={{ flex: 1 }} onPress={() => switchMode(m)}>
+                    <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center', paddingVertical: 7, borderRadius: 14, backgroundColor: on ? '#2F8CE8' : '#fff', borderBottomWidth: 4, borderColor: on ? '#1B63BD' : '#C4DBEE' }}>
+                      <Glyph kind={m === 'login' ? 'key' : 'user'} color={on ? '#fff' : '#0F2138'} />
+                      <Text style={{ fontWeight: '900', color: on ? '#fff' : '#0F2138', letterSpacing: 0.3 }}>{m === 'login' ? 'GİRİŞ YAP' : 'KAYIT OL'}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
 
-            <Surface3D testID="google-btn" colors={['#FFFFFF', '#F1F5F9']} edge="#B3CCE2" radius={16} depth={5} onPress={() => void social('google')} faceStyle={{ height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              {busy === 'google' ? <ActivityIndicator color="#4285F4" /> : <GoogleG />}
-              <Text style={{ fontWeight: '900', fontSize: 16, color: '#0F2138' }}>Google ile {mode === 'login' ? 'Giriş Yap' : 'Kayıt Ol'}</Text>
-            </Surface3D>
-            <Surface3D testID="apple-btn" colors={['#2A2A2E', '#000000']} edge="#000000" radius={16} depth={5} onPress={() => void social('apple')} faceStyle={{ height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-              {busy === 'apple' ? <ActivityIndicator color="#fff" /> : <AppleMark />}
-              <Text style={{ fontWeight: '900', fontSize: 16, color: '#fff' }}>Apple ile {mode === 'login' ? 'Giriş Yap' : 'Kayıt Ol'}</Text>
-            </Surface3D>
+            {mode === 'register' && <Field icon="user" testID="auth-name" value={name} onChangeText={setName} placeholder="Oyuncu adı" maxLength={14} />}
+            <Field icon="mail" testID="auth-email" value={email} onChangeText={setEmail} placeholder={mode === 'login' ? 'E-posta veya Kullanıcı Adı' : 'E-posta'} autoCapitalize="none" keyboardType="email-address" />
+            <Field
+              icon="lock" testID="auth-password" value={password} onChangeText={setPassword} placeholder="Şifre" secureTextEntry={!showPw}
+              right={<Pressable testID="auth-eye" onPress={() => setShowPw((v) => !v)} hitSlop={8}><Glyph kind={showPw ? 'eyeoff' : 'eye'} color="#0F2138" /></Pressable>}
+            />
+            {mode === 'login' && (
+              <Pressable testID="auth-forgot" onPress={() => setNotice(email.trim() ? `Şifre sıfırlama bağlantısı ${email.trim()} adresine gönderildi.` : 'Önce e-posta adresini yaz.')} style={{ alignSelf: 'flex-end' }}>
+                <Text style={{ color: '#3F5873', fontWeight: '700', fontSize: 13, textDecorationLine: 'underline' }}>Şifremi Unuttum?</Text>
+              </Pressable>
+            )}
+            {!!error && <Text testID="auth-error" style={{ color: '#E04636', fontWeight: '800', textAlign: 'center' }}>{error}</Text>}
+            {!!notice && <Text testID="auth-notice" style={{ color: '#12936A', fontWeight: '800', textAlign: 'center' }}>{notice}</Text>}
+
+            <Button3D testID="auth-submit" label={busy === 'email' ? 'Lütfen bekle…' : mode === 'login' ? 'GİRİŞ YAP' : 'HESAP OLUŞTUR'} variant="gold" size="md" fullWidth onPress={() => void submit()} disabled={busy !== null} />
 
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View style={{ flex: 1, height: 1.5, backgroundColor: '#C4DBEE' }} />
-              <Text style={{ color: '#5B6B7F', fontWeight: '800', fontSize: 12 }}>veya e-posta ile</Text>
+              <Text style={{ color: '#5B6B7F', fontWeight: '700', fontSize: 12.5 }}>veya şununla devam et</Text>
               <View style={{ flex: 1, height: 1.5, backgroundColor: '#C4DBEE' }} />
             </View>
 
-            {mode === 'register' && <TextInput testID="auth-name" value={name} onChangeText={setName} placeholder="Oyuncu adı" placeholderTextColor="#8795A8" maxLength={14} style={inputStyle} />}
-            <TextInput testID="auth-email" value={email} onChangeText={setEmail} placeholder="E-posta" placeholderTextColor="#8795A8" autoCapitalize="none" keyboardType="email-address" style={inputStyle} />
-            <TextInput testID="auth-password" value={password} onChangeText={setPassword} placeholder="Şifre (en az 6 karakter)" placeholderTextColor="#8795A8" secureTextEntry style={inputStyle} />
-            {!!error && <Text testID="auth-error" style={{ color: '#E04636', fontWeight: '800', textAlign: 'center' }}>{error}</Text>}
-            <Button3D testID="auth-submit" label={busy === 'email' ? 'Lütfen bekle…' : mode === 'login' ? 'Giriş Yap' : 'Hesap Oluştur'} variant="coral" size="lg" fullWidth onPress={() => void submit()} disabled={busy !== null} />
-          </View>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <View style={{ flex: 1 }}>
+                <Surface3D testID="google-btn" colors={['#FFFFFF', '#F1F5F9']} edge="#B3CCE2" radius={14} depth={5} onPress={() => void social('google')} faceStyle={{ height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+                  {busy === 'google' ? <ActivityIndicator color="#4285F4" /> : <GoogleG />}
+                  <Text style={{ fontWeight: '900', fontSize: 13, color: '#0F2138' }}>Google ile {verb}</Text>
+                </Surface3D>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Surface3D testID="apple-btn" colors={['#2A2A2E', '#000000']} edge="#000000" radius={14} depth={5} onPress={() => void social('apple')} faceStyle={{ height: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+                  {busy === 'apple' ? <ActivityIndicator color="#fff" /> : <AppleMark />}
+                  <Text style={{ fontWeight: '900', fontSize: 13, color: '#fff' }}>Apple ile {verb}</Text>
+                </Surface3D>
+              </View>
+            </View>
 
-          <Text style={{ color: '#fff', textAlign: 'center', fontSize: 11.5, fontWeight: '700', textShadowColor: 'rgba(15,33,56,0.8)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 3 }}>
-            Devam ederek Kullanım Koşulları ve Gizlilik Politikası'nı kabul etmiş olursun.
-          </Text>
+            <Pressable testID="auth-switch" onPress={() => switchMode(mode === 'login' ? 'register' : 'login')}>
+              <Text style={{ textAlign: 'center', color: '#0F2138', fontWeight: '700', fontSize: 14 }}>
+                {mode === 'login' ? 'Hesabın yok mu? ' : 'Zaten hesabın var mı? '}
+                <Text style={{ color: '#1B63BD', textDecorationLine: 'underline', fontWeight: '900' }}>{mode === 'login' ? 'Kayıt Ol' : 'Giriş Yap'}</Text>
+              </Text>
+            </Pressable>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-      <LinearGradient colors={['transparent', 'transparent']} style={{ height: 0 }} />
     </View>
   );
 }

@@ -18,8 +18,8 @@ export function HpBar({ name, hp, max, align, testID, children }: { name: string
   return (
     <View style={{ flex: 1, gap: 3 }}>
       <View style={{ flexDirection: align === 'left' ? 'row' : 'row-reverse', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <Text style={{ color: '#fff', fontWeight: '900', fontSize: 13 }} numberOfLines={1}>{name}</Text>
-        <Text style={{ color: '#CFE2F5', fontWeight: '900', fontSize: 12 }} testID={testID}>{Math.max(0, Math.round(hp))}/{max} HP</Text>
+        <Text style={{ color: '#fff', fontWeight: '900', fontSize: 13, flexShrink: 1, marginHorizontal: 4 }} numberOfLines={1}>{name}</Text>
+        <Text style={{ color: '#CFE2F5', fontWeight: '900', fontSize: 11.5 }} numberOfLines={1} testID={testID}>{Math.max(0, Math.round(hp))}/{max} HP</Text>
       </View>
       <ProgressBar value={pct} height={16} colors={hpColors(pct)} trackColor="#0A1830" />
       <View style={{ flexDirection: align === 'left' ? 'row' : 'row-reverse', gap: 4, minHeight: 20 }}>{children}</View>
