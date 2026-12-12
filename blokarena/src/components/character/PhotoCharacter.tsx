@@ -5,7 +5,7 @@ import Svg, { G, Path } from 'react-native-svg';
 import { art } from '../../art';
 import { type EquippedMap } from '../../data/catalog';
 import { useInventory } from '../../hooks/useServices';
-import { Aura, Character, Headgear, Torso, Weapon, pal, vis } from './Character';
+import { Aura, Character, Headgear, Weapon, pal, vis } from './Character';
 import { getPhotoChar } from './photoChars';
 
 const CAPES = ['cape', 'hero', 'suitcape', 'coat'];
@@ -39,6 +39,11 @@ export function PhotoCharacter({ charId, equipped, size = 160, flip = false, idl
   // Başlangıç kıyafeti = karakterin kendi kıyafeti (üstüne çizim yapma).
   const showTorso = !!armor && equipped.armor !== 'armor_tunic';
   const armPal = pal(equipped, 'armor');
+  const imgOf = (slot: 'head' | 'armor' | 'weapon' | 'aura') => (equipped[slot] ? art(`items/${equipped[slot]}`) : null);
+  const headImg = imgOf('head');
+  const armorImg = imgOf('armor');
+  const weaponImg = imgOf('weapon');
+  const auraImg = imgOf('aura');
 
   const hx = left + c.head[0] * pw;
   const hy = top + c.head[1] * ph - c.head[2] * pw * 0.2;
@@ -51,13 +56,14 @@ export function PhotoCharacter({ charId, equipped, size = 160, flip = false, idl
   const tw = c.torso[2] * pw;
   const th = c.torso[3] * ph;
   const k = tw / 40;
+  const hd = c.head[2] * pw * 0.95;
 
   return (
     <Animated.View style={[{ width: W, height: H }, a, flip ? { transform: [{ scaleX: -1 }] } : null]}>
       {/* arka katman: aura + pelerin */}
       <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0 }}>
         <G transform={`scale(${W / 120} ${H / 160})`}>
-          <Aura kind={aura} pal={pal(equipped, 'aura')} />
+          {!auraImg && <Aura kind={aura} pal={pal(equipped, 'aura')} />}
         </G>
         {showTorso && armor && CAPES.includes(armor) && (
           <G transform={`translate(${tx} ${ty}) scale(${k * 1.05}) translate(-40 -66)`}>
@@ -65,25 +71,24 @@ export function PhotoCharacter({ charId, equipped, size = 160, flip = false, idl
           </G>
         )}
       </Svg>
+      {auraImg && <Image source={auraImg} resizeMode="contain" style={{ position: 'absolute', left: W / 2 - W * 0.62, top: top + ph * 0.5 - W * 0.62, width: W * 1.24, height: W * 1.24 }} />}
       <Image source={src} resizeMode="contain" style={{ position: 'absolute', left, top, width: pw, height: ph }} />
+      {showTorso && armorImg && <Image source={armorImg} resizeMode="contain" style={{ position: 'absolute', left: tx + tw / 2 - tw * 0.72, top: ty + th / 2 - tw * 0.72, width: tw * 1.44, height: tw * 1.44 }} />}
       {/* ön katman: kostüm, kafa, silah */}
       <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }}>
-        {showTorso && (
-          <G transform={`translate(${tx} ${ty}) scale(${tw / 40} ${th / 48}) translate(-40 -66)`}>
-            <Torso kind={armor} tint="#888" pal={armPal} />
-          </G>
-        )}
-        {head && (
+                {head && !headImg && (
           <G transform={`translate(${hx} ${hy}) scale(${s}) translate(-60 -46)`}>
             <Headgear kind={head} pal={pal(equipped, 'head')} />
           </G>
         )}
-        {weapon && (
+        {weapon && !weaponImg && (
           <G transform={`translate(${wx} ${wy}) scale(${sw}) translate(-88 -100)`}>
             <Weapon kind={weapon} pal={pal(equipped, 'weapon')} />
           </G>
         )}
       </Svg>
+      {headImg && <Image source={headImg} resizeMode="contain" style={{ position: 'absolute', left: hx - hd * 0.5, top: hy - hd * 0.68, width: hd, height: hd }} />}
+      {weaponImg && <Image source={weaponImg} resizeMode="contain" style={{ position: 'absolute', left: wx - ph * 0.22, top: wy - ph * 0.28, width: ph * 0.44, height: ph * 0.44 }} />}
     </Animated.View>
   );
 }
