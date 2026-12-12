@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Text, View, useWindowDimensions } from 'react-native';
+import { Image, Text, View, useWindowDimensions } from 'react-native';
+import { art } from '../../art';
 import { Character } from '../../components/character/Character';
 import { CoinIcon, GemIcon, TrophyIcon, Icon } from '../../components/ui/Icon';
 import { InfinityBadge, MiniBoard } from '../../components/ui/Previews';
@@ -132,6 +133,7 @@ export default function HomeScreen() {
             onPress={() => router.navigate('/arena')}
             extra={<Text style={{ color: '#FFE3DE', fontSize: 11, fontWeight: '800' }}>{inv.boxes.bronze + inv.boxes.silver + inv.boxes.legendary} kutu hazır · Hemen oyna</Text>}
             art={
+              art('card_arena') ? <Image source={art('card_arena')!} resizeMode="contain" style={{ width: '100%', height: '100%' }} /> :
               <View style={{ width: 150, height: 90 }}>
                 <View style={{ position: 'absolute', left: -4, top: 0 }}><Character equipped={inv.equipped} size={84} tint="#FFB4A8" idle /></View>
                 <View style={{ position: 'absolute', right: -4, top: 0 }}><Character equipped={{ head: 'head_helmet', armor: 'armor_chain', weapon: 'weapon_steel', aura: null }} size={84} flip tint="#9CC8F5" idle /></View>
@@ -143,13 +145,13 @@ export default function HomeScreen() {
             height={cardH} testID="mode-solo" colors={['#4BA6F2', '#1B63BD']} edge="#0F3C78" tag="BULMACA & GÖREVLER" title="TEKLİ MOD" subtitle="Seviyeler · Bölümler" cta="BAŞLA" ctaColor="#2F8CE8"
             onPress={() => router.push('/levels')}
             extra={<Text style={{ color: '#DDEEFF', fontSize: 11, fontWeight: '800' }}>Seviye {solo.unlocked} · ★ {starsTotal(solo.stars)} / 3000</Text>}
-            art={<MiniBoard size={Math.min(96, cardH - 130)} />}
+            art={art('card_solo') ? <Image source={art('card_solo')!} resizeMode="contain" style={{ width: '100%', height: '100%' }} /> : <MiniBoard size={Math.min(96, cardH - 130)} />}
           />
           <ModeCard
             height={cardH} testID="mode-endless" colors={['#A678EA', '#6234B8']} edge="#3B1C7C" tag="REKOR KIR!" title="SONSUZ MOD" subtitle="Rekorunu Kır!" cta="REKOR KIR" ctaColor="#8A55DD"
             onPress={() => router.push('/endless')}
             extra={<Text style={{ color: '#F1E6FF', fontSize: 12, fontWeight: '900' }}>REKOR: {endless.allTimeBest.toLocaleString('tr-TR')}</Text>}
-            art={<InfinityBadge size={Math.min(100, cardH - 120)} best={endless.allTimeBest} />}
+            art={art('card_endless') ? <Image source={art('card_endless')!} resizeMode="contain" style={{ width: '100%', height: '100%' }} /> : <InfinityBadge size={Math.min(100, cardH - 120)} best={endless.allTimeBest} />}
           />
         </View>
 
@@ -163,7 +165,7 @@ export default function HomeScreen() {
       <View style={{ position: 'absolute', left: 8, bottom: 0, width: 150, height: 120, pointerEvents: 'none' }}>
         <View style={{ position: 'absolute', left: 8, bottom: 0, width: 100, height: 26, borderRadius: 50, backgroundColor: '#C98A3E', borderBottomWidth: 5, borderColor: '#8A5A1E' }} />
         <View style={{ position: 'absolute', left: 14, bottom: 14, width: 88, height: 100, alignItems: 'center' }}>
-          <Character equipped={inv.equipped} size={100} tint="#E04636" idle />
+          {art('mascot') ? <Image source={art('mascot')!} resizeMode="contain" style={{ width: 100, height: 120 }} /> : <Character equipped={inv.equipped} size={100} tint="#E04636" idle />}
         </View>
         <View style={{ position: 'absolute', left: 64, bottom: 4, backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, borderBottomWidth: 3, borderColor: '#9CC3E4', flexDirection: 'row', gap: 5, alignItems: 'center' }}>
           <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 12 }}>BEN</Text>

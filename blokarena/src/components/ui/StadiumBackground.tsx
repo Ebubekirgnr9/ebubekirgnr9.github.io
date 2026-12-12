@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { art } from '../../art';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 
 const FLAGS = ['#E04636', '#F5B731', '#16A36E', '#3D8BD9', '#7B61C9'];
@@ -8,7 +9,9 @@ const W = 844;
 const H = 390;
 
 /** Yatay stadyum sahnesi: gökyüzü, projektörler, bayrak girlandı, balonlar, tribün ve saha. */
-export function StadiumBackground() {
+export function StadiumBackground({ name = 'stadium_bg' }: { name?: string }) {
+  const src = art(name) ?? (name !== 'stadium_bg' ? art('stadium_bg') : null);
+  if (src) return <Image source={src} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg width="100%" height="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice">

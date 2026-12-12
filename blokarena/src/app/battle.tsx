@@ -1,7 +1,8 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { art } from '../art';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { Character, type CharAnim } from '../components/character/Character';
 import { BlockGame, type BlockGameHandle, type MoveInfo } from '../components/game/BlockGame';
@@ -383,7 +384,8 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
     <Screen>
       {toastNode}
       {/* Arka plan: mavi | kırmızı */}
-      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row' }} pointerEvents="none">
+      {art('battle_bg') && <Image source={art('battle_bg')!} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none' }} />}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row', opacity: art('battle_bg') ? 0 : 1 }} pointerEvents="none">
         <LinearGradient colors={['#17407A', '#0A1F40']} style={{ flex: 1 }} />
         <LinearGradient colors={['#7A2A1B', '#3A120C']} style={{ flex: 1 }} />
         <View style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 3, marginLeft: -1.5, backgroundColor: '#FFE9A8', opacity: 0.75, boxShadow: '0 0 14px 4px rgba(255,200,120,0.7)' }} />

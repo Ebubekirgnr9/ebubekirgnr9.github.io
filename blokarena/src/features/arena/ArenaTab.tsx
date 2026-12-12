@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, Share, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'react-native';
+import { art } from '../../art';
 import { StyleSheet } from 'react-native';
 import { Character, Pedestal } from '../../components/character/Character';
 import { CoinIcon, Icon, TrophyIcon } from '../../components/ui/Icon';
@@ -131,7 +133,7 @@ export function ArenaTab({ onTab }: { onTab: (t: ArenaTabKey) => void }) {
 
   return (
     <View style={{ flex: 1 }}>
-      <LinearGradient colors={['#3FB6C4', '#4A8FD9', '#6A5FD0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      {art('lobby_bg') ? <Image source={art('lobby_bg')!} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} /> : <LinearGradient colors={['#3FB6C4', '#4A8FD9', '#6A5FD0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />}
       {toastNode}
       {/* Üst bar */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 6 }}>
@@ -163,7 +165,7 @@ export function ArenaTab({ onTab }: { onTab: (t: ArenaTabKey) => void }) {
               <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 14 }}>{profile.trophies.toLocaleString('tr-TR')}</Text>
             </View>
             <View style={{ position: 'absolute', bottom: 34 }}><Pedestal width={190} /></View>
-            <View style={{ marginBottom: 54 }} testID="character-stage"><Character equipped={inv.equipped} size={190} tint={profile.avatarColor} /></View>
+            <View style={{ marginBottom: 54 }} testID="character-stage">{art('mascot') ? <Image source={art('mascot')!} resizeMode="contain" style={{ width: 150, height: 190 }} /> : <Character equipped={inv.equipped} size={190} tint={profile.avatarColor} />}</View>
             <View style={{ position: 'absolute', bottom: 8, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 5, borderBottomWidth: 3, borderColor: '#9CC3E4' }}>
               <View>
                 <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 14 }}>BEN</Text>

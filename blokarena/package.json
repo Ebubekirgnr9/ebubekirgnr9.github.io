@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test:engine": "tsx --test src/game/engine.test.ts",
-    "export:web": "expo export --platform web"
+    "export:web": "expo export --platform web",
+    "art": "node scripts/art.cjs"
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.19",

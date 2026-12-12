@@ -3,6 +3,8 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import Svg, { Path } from 'react-native-svg';
 import { Button3D } from '../../components/ui/Button3D';
 import { StadiumBackground } from '../../components/ui/StadiumBackground';
+import { Image } from 'react-native';
+import { art } from '../../art';
 import { Character } from '../../components/character/Character';
 import { Surface3D } from '../../components/ui/Surface3D';
 import { useInventory } from '../../hooks/useServices';
@@ -91,22 +93,28 @@ export function LoginScreen() {
 
   return (
     <View style={{ flex: 1 }}>
-      <StadiumBackground />
+      <StadiumBackground name="login_bg" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, gap: 18 }} keyboardShouldPersistTaps="handled">
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, maxWidth: 420 }}>
           {/* Logo */}
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 50, fontWeight: '900', color: '#F5B731', letterSpacing: 1, ...outlined }}>MADABLOX</Text>
-            <View style={{ backgroundColor: '#0F2138', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 2, marginTop: -2, transform: [{ rotate: '-2deg' }] }}>
-              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, letterSpacing: 2 }}>BLOK PATLAT</Text>
-            </View>
+            {art('logo') ? (
+              <Image source={art('logo')!} resizeMode="contain" style={{ width: 300, height: 110 }} />
+            ) : (
+              <>
+                <Text style={{ fontSize: 50, fontWeight: '900', color: '#F5B731', letterSpacing: 1, ...outlined }}>MADABLOX</Text>
+                <View style={{ backgroundColor: '#0F2138', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 2, marginTop: -2, transform: [{ rotate: '-2deg' }] }}>
+                  <Text style={{ color: '#fff', fontWeight: '900', fontSize: 17, letterSpacing: 2 }}>BLOK PATLAT</Text>
+                </View>
+              </>
+            )}
           </View>
 
           {/* Karşılama */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
             <View style={{ width: 96, height: 118 }}>
-              <Character equipped={inv.equipped} size={112} tint="#E04636" idle />
+              {art('mascot') ? <Image source={art('mascot')!} resizeMode="contain" style={{ width: 130, height: 150, marginLeft: -20 }} /> : <Character equipped={inv.equipped} size={112} tint="#E04636" idle />}
             </View>
             <View style={{ flex: 1, maxWidth: 220 }}>
               <Text style={{ color: '#fff', fontWeight: '900', fontSize: 25, ...outlined }}>HOŞ GELDİN!</Text>

@@ -1,11 +1,14 @@
 import React from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
+import { art } from '../../art';
 import { getItem, type EquippedMap } from '../../data/catalog';
 import { CharacterSvg } from './Character';
 
 /** Tek bir itemin, karakter üzerinde nasıl durduğunu gösteren küçük önizleme. */
 export function ItemThumb({ itemId, size = 84 }: { itemId: string; size?: number }) {
   const it = getItem(itemId);
+  const img = art(`items/${itemId}`);
+  if (img) return <Image source={img} resizeMode="contain" style={{ width: size * 0.9, height: size * 0.9 }} />;
   const eq: EquippedMap = { head: null, armor: null, weapon: null, aura: null };
   eq[it.slot] = itemId;
   // Başlık: kafaya, silah: eline odaklanmak için hafif yakınlaştır.

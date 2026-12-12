@@ -1,4 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'react-native';
+import { art } from '../../art';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -74,7 +76,7 @@ export function StoreScreen({ initial, onBack }: { initial: StoreTab; onBack: ()
 
   return (
     <View style={{ flex: 1 }}>
-      <LinearGradient colors={['#3FB6C4', '#4A8FD9', '#6A5FD0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      {art('lobby_bg') ? <Image source={art('lobby_bg')!} resizeMode="cover" style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} /> : <LinearGradient colors={['#3FB6C4', '#4A8FD9', '#6A5FD0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />}
       {toastNode}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingTop: 6 }}>
         <RoundIconButton icon="gear" onPress={() => router.navigate('/settings')} testID="store-settings" />
