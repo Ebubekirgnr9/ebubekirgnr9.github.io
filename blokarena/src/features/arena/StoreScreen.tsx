@@ -135,7 +135,7 @@ export function StoreScreen({ initial, onBack }: { initial: StoreTab; onBack: ()
             })}
           </View>
           <View style={{ flex: 1, backgroundColor: 'rgba(235,245,255,0.78)', borderBottomLeftRadius: 20, borderBottomRightRadius: 20, overflow: 'hidden' }}>
-            <ScrollView contentContainerStyle={{ padding: 12 }} showsVerticalScrollIndicator={false}>
+            <ScrollView key={tab} contentContainerStyle={{ padding: 12 }} showsVerticalScrollIndicator={false}>
               {(tab === 'costume' || tab === 'extra') && (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
                   {items.map((it) => {

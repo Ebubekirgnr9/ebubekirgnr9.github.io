@@ -50,6 +50,48 @@ function Aura({ kind }: { kind: string | null }) {
       </G>
     );
   }
+  if (kind === 'leaf') {
+    return (
+      <G>
+        <Circle cx="60" cy="88" r="58" fill="#6CC04A" opacity={0.14} />
+        {[[16, 46, -30], [100, 60, 40], [24, 118, 20], [98, 126, -20], [60, 10, 0]].map(([x, y, r], i) => (
+          <Path key={i} d={`M${x} ${y}c7-9 15-7 15 1c-8 8-14 6-15-1z`} fill="#6CC04A" stroke="#3E8E2A" strokeWidth="1" transform={`rotate(${r} ${x} ${y})`} />
+        ))}
+      </G>
+    );
+  }
+  if (kind === 'flamering') {
+    return (
+      <G>
+        <Ellipse cx="60" cy="140" rx="46" ry="9" fill="#E04636" opacity={0.35} />
+        {[22, 38, 54, 70, 86, 100].map((x, i) => (
+          <Path key={i} d={`M${x} 142c-6-8-2-14 2-20c2 6 8 8 5 20z`} fill={i % 2 ? '#F0A91C' : '#E04636'} opacity={0.9} />
+        ))}
+        <Circle cx="60" cy="88" r="58" fill="#F0A91C" opacity={0.1} />
+      </G>
+    );
+  }
+  if (kind === 'violet') {
+    return (
+      <G>
+        <Circle cx="60" cy="90" r="60" fill="#7B61C9" opacity={0.16} />
+        <Path d="M60 30a58 58 0 1 1-50 30" stroke="#B6A4EE" strokeWidth="4" fill="none" strokeLinecap="round" opacity={0.8} />
+        <Path d="M60 48a40 40 0 1 0 36 22" stroke="#D9CEFA" strokeWidth="3" fill="none" strokeLinecap="round" opacity={0.7} />
+        <Circle cx="14" cy="90" r="4" fill="#E6DEFC" />
+        <Circle cx="104" cy="52" r="3" fill="#E6DEFC" />
+      </G>
+    );
+  }
+  if (kind === 'rainbow') {
+    const cols = ['#E04636', '#F5B731', '#16A36E', '#3D8BD9', '#7B61C9'];
+    return (
+      <G>
+        {cols.map((c, i) => (
+          <Path key={c} d={`M${6 + i * 5} 120A${54 - i * 5} ${54 - i * 5} 0 0 1 ${114 - i * 5} 120`} stroke={c} strokeWidth="4.5" fill="none" opacity={0.85} />
+        ))}
+      </G>
+    );
+  }
   // solar
   return (
     <G>
@@ -100,6 +142,50 @@ function Weapon({ kind }: { kind: string | null }) {
       </G>
     );
   }
+  if (kind === 'bat') {
+    return (
+      <G transform="rotate(16 88 100)">
+        <Path d="M86 30c4 0 6 4 6 8l-1 56h-6l-1-56c0-4 0-8 2-8z" fill="#C98A4A" stroke="#8A5A28" strokeWidth="1" />
+        <Rect x="86.5" y="30" width="2" height="60" rx="1" fill="#E9B676" />
+        <Rect x="85" y="96" width="6" height="8" rx="2" fill="#5B3A1A" />
+        {hand}
+      </G>
+    );
+  }
+  if (kind === 'axe') {
+    return (
+      <G transform="rotate(16 88 100)">
+        <Rect x="86" y="34" width="4" height="68" rx="2" fill="#8A5A28" />
+        <Path d="M90 34c14-2 20 8 18 18c-4 4-10 6-18 6z" fill="#C9D4E0" stroke="#667689" strokeWidth="1.2" />
+        <Path d="M92 38c8-1 12 4 12 9" stroke="#F4F8FC" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+        {hand}
+      </G>
+    );
+  }
+  if (kind === 'hammer') {
+    return (
+      <G transform="rotate(14 88 100)">
+        <Rect x="86" y="40" width="4" height="64" rx="2" fill="#8A5A28" />
+        <Rect x="72" y="22" width="32" height="22" rx="5" fill="#7B61C9" stroke="#523E98" strokeWidth="1.4" />
+        <Rect x="72" y="22" width="32" height="6" rx="3" fill="#B6A4EE" />
+        <Path d="M84 26l-3 14 6-5 5 5-3-14" fill="#FFD25E" />
+        {hand}
+      </G>
+    );
+  }
+  if (kind === 'trident') {
+    return (
+      <G transform="rotate(10 88 100)">
+        <Rect x="86" y="30" width="4" height="74" rx="2" fill="#1FA3A8" />
+        <Path d="M74 14v16c0 6 6 8 14 8s14-2 14-8V14" stroke="#49D3D8" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <Path d="M88 8v30" stroke="#49D3D8" strokeWidth="3.4" strokeLinecap="round" />
+        <Polygon points="88,3 92,11 84,11" fill="#BFF3F5" />
+        <Polygon points="74,9 78,17 70,17" fill="#BFF3F5" />
+        <Polygon points="102,9 106,17 98,17" fill="#BFF3F5" />
+        {hand}
+      </G>
+    );
+  }
   // star asa
   return (
     <G transform="rotate(12 88 100)">
@@ -145,6 +231,46 @@ function Headgear({ kind }: { kind: string | null }) {
         <Path d="M38 48c-1-18 8-30 22-30s23 12 22 30H38z" fill="#7B61C9" stroke="#523E98" strokeWidth="1.4" />
         <Rect x="38" y="40" width="44" height="6" rx="3" fill="#523E98" />
         <Path d="M46 28c3-5 8-8 14-8" stroke="#CFC2F5" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+      </G>
+    );
+  }
+  if (kind === 'beanie') {
+    return (
+      <G>
+        <Path d="M38 44c-1-18 8-28 22-28s23 10 22 28z" fill="#E04636" stroke="#A92B1D" strokeWidth="1.2" />
+        <Rect x="37" y="38" width="46" height="9" rx="4" fill="#F7F0E4" stroke="#CFC4AE" strokeWidth="1" />
+        {[44, 52, 60, 68, 76].map((x) => <Path key={x} d={`M${x} 40v5`} stroke="#CFC4AE" strokeWidth="1.2" />)}
+        <Circle cx="60" cy="14" r="7" fill="#F7F0E4" stroke="#CFC4AE" strokeWidth="1" />
+      </G>
+    );
+  }
+  if (kind === 'pirate') {
+    return (
+      <G>
+        <Path d="M30 40c6-12 16-20 30-20s24 8 30 20c-8 4-14-2-30-2s-22 6-30 2z" fill="#2A2A34" stroke="#111" strokeWidth="1.2" />
+        <Path d="M36 42c10-4 16-5 24-5s14 1 24 5" stroke="#F5B731" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+        <Circle cx="60" cy="30" r="5" fill="#F4F8FC" />
+        <Rect x="57" y="33" width="6" height="3" fill="#F4F8FC" />
+        <Circle cx="58.2" cy="29.5" r="1.2" fill="#2A2A34" />
+        <Circle cx="62" cy="29.5" r="1.2" fill="#2A2A34" />
+      </G>
+    );
+  }
+  if (kind === 'wizard') {
+    return (
+      <G>
+        <Path d="M60 -4L36 38h48z" fill="#523E98" stroke="#3A2A78" strokeWidth="1.2" strokeLinejoin="round" />
+        <Path d="M28 42c10-6 20-7 32-7s22 1 32 7c-10 5-20 4-32 4s-22 1-32-4z" fill="#7B61C9" stroke="#3A2A78" strokeWidth="1.2" />
+        <Polygon points="60,12 63,19 70,20 65,25 66,32 60,28 54,32 55,25 50,20 57,19" fill="#FFD25E" />
+      </G>
+    );
+  }
+  if (kind === 'halo') {
+    return (
+      <G>
+        <Path d="M40 40c0-14 9-22 20-22s20 8 20 22c-6-7-14-9-20-9s-14 2-20 9z" fill="#4A3426" />
+        <Ellipse cx="60" cy="10" rx="20" ry="6" fill="none" stroke="#FFD25E" strokeWidth="4.5" />
+        <Ellipse cx="60" cy="10" rx="20" ry="6" fill="none" stroke="#FFF1B8" strokeWidth="1.4" opacity={0.8} />
       </G>
     );
   }
@@ -205,6 +331,68 @@ function Torso({ kind, tint }: { kind: string | null; tint: string }) {
       </G>
     );
   }
+  if (kind === 'redstar') {
+    return (
+      <G>
+        <Rect x="41" y="67" width="38" height="46" rx="11" fill="#E04636" stroke="#A92B1D" strokeWidth="1.2" />
+        <Polygon points="60,76 63.5,84 72,84.8 65.5,90.5 67.6,99 60,94.5 52.4,99 54.5,90.5 48,84.8 56.5,84" fill="#FFD25E" />
+        <Rect x="41" y="102" width="38" height="11" rx="4" fill="#2C4A6E" />
+      </G>
+    );
+  }
+  if (kind === 'safari') {
+    return (
+      <G>
+        <Rect x="40" y="66" width="40" height="48" rx="11" fill="#6E8B4A" stroke="#4A6330" strokeWidth="1.2" />
+        <Rect x="55" y="66" width="10" height="48" fill="#E9E1C4" />
+        <Rect x="44" y="82" width="10" height="9" rx="2" fill="#587238" stroke="#4A6330" strokeWidth="1" />
+        <Rect x="66" y="82" width="10" height="9" rx="2" fill="#587238" stroke="#4A6330" strokeWidth="1" />
+        <Rect x="40" y="100" width="40" height="5" fill="#8B6B3E" />
+      </G>
+    );
+  }
+  if (kind === 'sport') {
+    return (
+      <G>
+        <Rect x="40" y="66" width="40" height="48" rx="11" fill="#2F7BD0" stroke="#1B5499" strokeWidth="1.2" />
+        <Path d="M60 66v48" stroke="#9CC8F5" strokeWidth="2.4" />
+        <Path d="M40 80h40" stroke="#F4F8FC" strokeWidth="3" />
+        <Path d="M40 86h40" stroke="#F4F8FC" strokeWidth="1.4" />
+        <Path d="M52 66l8 8 8-8" fill="#1B5499" />
+      </G>
+    );
+  }
+  if (kind === 'ninja') {
+    return (
+      <G>
+        <Rect x="40" y="66" width="40" height="48" rx="11" fill="#2A2F3A" stroke="#11141B" strokeWidth="1.2" />
+        <Path d="M48 66l12 22 12-22" fill="#434B5C" />
+        <Rect x="40" y="94" width="40" height="7" fill="#E04636" />
+        <Path d="M66 94l8 14M64 94l5 16" stroke="#E04636" strokeWidth="3" strokeLinecap="round" />
+      </G>
+    );
+  }
+  if (kind === 'hero') {
+    return (
+      <G>
+        <Rect x="40" y="66" width="40" height="48" rx="11" fill="#D63B2B" stroke="#962016" strokeWidth="1.2" />
+        <Path d="M60 74l-8 12h6l-4 12 12-14h-7l5-10z" fill="#FFD25E" stroke="#B9810A" strokeWidth="1" strokeLinejoin="round" />
+        <Rect x="40" y="102" width="40" height="12" rx="4" fill="#2F7BD0" />
+        <Rect x="40" y="99" width="40" height="4" fill="#FFD25E" />
+      </G>
+    );
+  }
+  if (kind === 'king') {
+    return (
+      <G>
+        <Rect x="38" y="65" width="44" height="50" rx="12" fill="#B3321F" stroke="#7D2113" strokeWidth="1.4" />
+        <Rect x="38" y="65" width="44" height="12" rx="6" fill="#F3EBD9" />
+        {[44, 52, 60, 68, 76].map((x) => <Circle key={x} cx={x} cy="71" r="2" fill="#2A1A12" />)}
+        <Rect x="38" y="96" width="44" height="6" fill="#FFD25E" stroke="#B9810A" strokeWidth="1" />
+        <Circle cx="60" cy="86" r="4" fill="#FFD25E" stroke="#B9810A" strokeWidth="1" />
+      </G>
+    );
+  }
   return (
     <G>
       <Rect x="40" y="66" width="40" height="48" rx="12" fill="#7B61C9" stroke="#523E98" strokeWidth="1.4" />
@@ -229,7 +417,7 @@ export function CharacterSvg({ equipped, tint = '#E04636', flip = false, size = 
         </LinearGradient>
       </Defs>
       <Aura kind={aura} />
-      {armor === 'cape' && <Path d="M42 70c-14 18-16 48-12 76l30-8 30 8c4-28 2-58-12-76z" fill="#B3321F" stroke="#7D2113" strokeWidth="1.4" />}
+      {(armor === 'cape' || armor === 'hero') && <Path d="M42 70c-14 18-16 48-12 76l30-8 30 8c4-28 2-58-12-76z" fill={armor === 'hero' ? '#2F7BD0' : '#B3321F'} stroke={armor === 'hero' ? '#1B5499' : '#7D2113'} strokeWidth="1.4" />}
       {/* bacaklar */}
       <Rect x="46" y="106" width="12" height="30" rx="5" fill="url(#legG)" />
       <Rect x="62" y="106" width="12" height="30" rx="5" fill="url(#legG)" />
