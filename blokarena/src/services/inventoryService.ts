@@ -54,6 +54,10 @@ export const inventoryService: InventoryService = {
     return true;
   },
 
+  async setCharacter(id: string) {
+    localStore.update((x) => ({ ...x, inventory: { ...x.inventory, character: id } }));
+  },
+
   async unequip(slot: Slot) {
     localStore.update((x) => ({
       ...x,

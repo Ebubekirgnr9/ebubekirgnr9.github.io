@@ -6,7 +6,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'react-native';
 import { art } from '../../art';
 import { StyleSheet } from 'react-native';
-import { Character, Pedestal } from '../../components/character/Character';
+import { Pedestal } from '../../components/character/Character';
+import { MyCharacter, PhotoCharacter } from '../../components/character/PhotoCharacter';
+import { charForId } from '../../components/character/photoChars';
 import { CoinIcon, Icon, TrophyIcon } from '../../components/ui/Icon';
 import { Surface3D } from '../../components/ui/Surface3D';
 import { CurrencyPill, ProgressBar, RoundIconButton } from '../../components/ui/Primitives';
@@ -165,7 +167,7 @@ export function ArenaTab({ onTab }: { onTab: (t: ArenaTabKey) => void }) {
               <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 14 }}>{profile.trophies.toLocaleString('tr-TR')}</Text>
             </View>
             <View style={{ position: 'absolute', bottom: 34 }}><Pedestal width={190} /></View>
-            <View style={{ marginBottom: 54 }} testID="character-stage">{art('mascot') ? <Image source={art('mascot')!} resizeMode="contain" style={{ width: 150, height: 190 }} /> : <Character equipped={inv.equipped} size={190} tint={profile.avatarColor} />}</View>
+            <View style={{ marginBottom: 54 }} testID="character-stage"><MyCharacter size={190} /></View>
             <View style={{ position: 'absolute', bottom: 8, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 5, borderBottomWidth: 3, borderColor: '#9CC3E4' }}>
               <View>
                 <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 14 }}>BEN</Text>
@@ -322,7 +324,7 @@ function FoundView({ opponent, countdown, myPower }: { opponent: Opponent; count
       <T style={{ fontSize: 13, fontWeight: '900', letterSpacing: 1.2, color: '#16A36E' }}>RAKİP BULUNDU</T>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ alignItems: 'center' }}>
-          <Character equipped={inv.equipped} size={112} tint={profile.avatarColor} />
+          <MyCharacter size={124} />
           <T style={{ fontWeight: '900' }}>{profile.name}</T>
           <T muted style={{ fontSize: 12, fontWeight: '800' }}>Güç {myPower}</T>
         </View>
@@ -330,7 +332,7 @@ function FoundView({ opponent, countdown, myPower }: { opponent: Opponent; count
           <Text style={{ fontWeight: '900', color: '#3A2704', fontSize: 18 }}>VS</Text>
         </View>
         <View style={{ alignItems: 'center' }}>
-          <Character equipped={opponent.loadout.equipped} size={112} flip tint="#3D8BD9" />
+          <PhotoCharacter charId={charForId(opponent.id, inv.character ?? 'mascot')} equipped={opponent.loadout.equipped} size={124} flip />
           <T style={{ fontWeight: '900' }} numberOfLines={1}>{opponent.name}</T>
           <T muted style={{ fontSize: 12, fontWeight: '800' }}>Güç {oppPower}</T>
         </View>

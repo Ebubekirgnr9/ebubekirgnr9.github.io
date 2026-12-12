@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Image, Text, View, useWindowDimensions } from 'react-native';
 import { art } from '../../art';
 import { Character } from '../../components/character/Character';
+import { MyCharacter } from '../../components/character/PhotoCharacter';
 import { CoinIcon, GemIcon, TrophyIcon, Icon } from '../../components/ui/Icon';
 import { InfinityBadge, MiniBoard } from '../../components/ui/Previews';
 import { Avatar, CurrencyPill, Overlay, RoundIconButton, T } from '../../components/ui/Primitives';
@@ -165,7 +166,7 @@ export default function HomeScreen() {
       <View style={{ position: 'absolute', left: 8, bottom: 0, width: 150, height: 120, pointerEvents: 'none' }}>
         <View style={{ position: 'absolute', left: 8, bottom: 0, width: 100, height: 26, borderRadius: 50, backgroundColor: '#C98A3E', borderBottomWidth: 5, borderColor: '#8A5A1E' }} />
         <View style={{ position: 'absolute', left: 14, bottom: 14, width: 88, height: 100, alignItems: 'center' }}>
-          {art('mascot') ? <Image source={art('mascot')!} resizeMode="contain" style={{ width: 100, height: 120 }} /> : <Character equipped={inv.equipped} size={100} tint="#E04636" idle />}
+          <MyCharacter size={132} />
         </View>
         <View style={{ position: 'absolute', left: 64, bottom: 4, backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 3, borderBottomWidth: 3, borderColor: '#9CC3E4', flexDirection: 'row', gap: 5, alignItems: 'center' }}>
           <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 12 }}>BEN</Text>

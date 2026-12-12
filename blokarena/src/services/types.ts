@@ -60,6 +60,8 @@ export interface Inventory {
   equippedSkills: SkillId[];
   boxes: Record<BoxTier, number>;
   powerups: Record<PowerupId, number>;
+  /** Seçili görselli karakter (yoksa 'mascot'). */
+  character?: string;
 }
 
 export interface NotificationItem {
@@ -122,6 +124,7 @@ export interface InventoryService extends Subscribable {
   buyItem(itemId: string): Promise<{ ok: boolean; reason?: string }>;
   equip(itemId: string): Promise<boolean>;
   unequip(slot: Slot): Promise<void>;
+  setCharacter(id: string): Promise<void>;
   unlockSkill(id: SkillId): Promise<{ ok: boolean; reason?: string }>;
   upgradeSkill(id: SkillId): Promise<{ ok: boolean; reason?: string }>;
   setEquippedSkills(ids: SkillId[]): Promise<boolean>;

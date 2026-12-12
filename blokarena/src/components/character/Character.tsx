@@ -9,9 +9,9 @@ import { getItem, type EquippedMap } from '../../data/catalog';
 const SKIN = '#F4C9A1';
 const SKIN_D = '#D9A47C';
 
-type Pal = [string, string, string];
+export type Pal = [string, string, string];
 const DEF_PAL: Pal = ['#888888', '#cccccc', '#444444'];
-function pal(equipped: EquippedMap, slot: keyof EquippedMap): Pal {
+export function pal(equipped: EquippedMap, slot: keyof EquippedMap): Pal {
   const id = equipped[slot];
   return (id && getItem(id).palette) || DEF_PAL;
 }
@@ -25,12 +25,12 @@ const EyesTop = () => (
   </G>
 );
 
-function vis(equipped: EquippedMap, slot: keyof EquippedMap): string | null {
+export function vis(equipped: EquippedMap, slot: keyof EquippedMap): string | null {
   const id = equipped[slot];
   return id ? getItem(id).visual : null;
 }
 
-function Aura({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
+export function Aura({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
   if (!kind) return null;
   if (kind === 'energyring') {
     return (
@@ -199,7 +199,7 @@ function Aura({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
   );
 }
 
-function Weapon({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
+export function Weapon({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
   if (!kind) return null;
   const hand = <Circle cx="88" cy="100" r="6.2" fill={SKIN} stroke={SKIN_D} strokeWidth="1" />;
   if (kind === 'roundshield') {
@@ -405,7 +405,7 @@ function Weapon({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
   );
 }
 
-function Headgear({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
+export function Headgear({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
   if (!kind) {
     return <Path d="M40 40c0-14 9-22 20-22s20 8 20 22c-6-7-14-9-20-9s-14 2-20 9z" fill="#4A3426" />;
   }
@@ -615,7 +615,7 @@ function Headgear({ kind, pal: [A, B, C] }: { kind: string | null; pal: Pal }) {
   );
 }
 
-function Torso({ kind, tint, pal: [A, B, C] }: { kind: string | null; tint: string; pal: Pal }) {
+export function Torso({ kind, tint, pal: [A, B, C] }: { kind: string | null; tint: string; pal: Pal }) {
   const base = <Rect x="42" y="68" width="36" height="44" rx="11" fill={tint} />;
   if (!kind) {
     return (

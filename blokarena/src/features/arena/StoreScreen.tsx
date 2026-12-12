@@ -4,7 +4,9 @@ import { art } from '../../art';
 import { router } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Character, Pedestal } from '../../components/character/Character';
+import { Pedestal } from '../../components/character/Character';
+import { PhotoCharacter } from '../../components/character/PhotoCharacter';
+import { PHOTO_CHARS } from '../../components/character/photoChars';
 import { ItemThumb } from '../../components/character/ItemThumb';
 import { CoinIcon, GemIcon, Icon, TrophyIcon } from '../../components/ui/Icon';
 import { CurrencyPill, ProgressBar, RoundIconButton, useToast } from '../../components/ui/Primitives';
@@ -111,7 +113,20 @@ export function StoreScreen({ initial, onBack }: { initial: StoreTab; onBack: ()
               </View>
             )}
             <View style={{ position: 'absolute', bottom: 30 }}><Pedestal width={160} /></View>
-            <View style={{ marginBottom: 46 }} testID="character-stage"><Character equipped={shown} size={160} tint={profile.avatarColor} /></View>
+            <View style={{ marginBottom: 46 }} testID="character-stage"><PhotoCharacter charId={inv.character} equipped={shown} size={172} /></View>
+            <View style={{ position: 'absolute', top: 8, right: 8, gap: 5 }}>
+              {PHOTO_CHARS.map((c) => {
+                const on = (inv.character ?? 'mascot') === c.id;
+                const src = art(c.art);
+                const w = 84;
+                const h = w / c.ar;
+                return (
+                  <Pressable key={c.id} testID={`char-${c.id}`} onPress={() => inventory.setCharacter(c.id)} style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: on ? '#F5B731' : 'rgba(255,255,255,0.7)', backgroundColor: '#DDE7F5' }}>
+                    {src && <Image source={src} resizeMode="stretch" style={{ position: 'absolute', width: w, height: h, left: 15 - c.head[0] * w, top: 15 - c.head[1] * h }} />}
+                  </Pressable>
+                );
+              })}
+            </View>
             <View style={{ position: 'absolute', bottom: 6, left: 10, right: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4, borderBottomWidth: 3, borderColor: '#9CC3E4' }}>
               <View>
                 <Text style={{ color: '#0F2138', fontWeight: '900', fontSize: 13 }}>BEN</Text>
