@@ -8,15 +8,18 @@ import { BlockGame, type BlockGameHandle, type MoveInfo } from '../components/ga
 import { FloatingText, type FloatFx } from '../components/game/Effects';
 import { Button3D } from '../components/ui/Button3D';
 import { Icon, TrophyIcon, CoinIcon } from '../components/ui/Icon';
-import { Overlay, T, useToast } from '../components/ui/Primitives';
+import { Avatar, Overlay, T, useToast } from '../components/ui/Primitives';
 import { Screen } from '../components/ui/Screen';
 import { Surface3D } from '../components/ui/Surface3D';
-import { computeStats, getSkill, skillCooldown, type SkillId } from '../data/catalog';
+import { computeStats, getSkill, levelFromXp, skillCooldown, type SkillId } from '../data/catalog';
 import {
   MAX_ROUNDS, ROUND_SECONDS, TIE_DAMAGE, computeDamage, opponentScoreAt, roundWinner, simulateOpponentRound,
   type OpponentTimeline,
 } from '../game/battle';
-import { createEmptyBoard, weightsForProgress } from '../game/engine';
+import { canPlace, createEmptyBoard, createSession, playMove, previewClears, weightsForProgress, type Session } from '../game/engine';
+import { getShape } from '../game/shapes';
+import type { Board } from '../game/types';
+import { BOARD_PAD, BoardView } from '../components/game/Board';
 import { hashSeed, mulberry32 } from '../game/rng';
 import { haptic } from '../hooks/haptics';
 import { useCellSize } from '../hooks/useCellSize';
@@ -54,8 +57,10 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
   const p = useTheme();
   const inv = useInventory();
   const profile = useProfile();
-  const sceneW = 340;
-  const cs = useCellSize(16, sceneW + 150);
+  const { width: winW } = useWindowDimensions();
+  const W = Math.min(winW, 1100);
+  const cs = useCellSize(132, 520);
+  const boardW = cs * 8 + BOARD_PAD * 2;
   const { toastNode, show } = useToast();
   const emptyBoard = useMemo(() => createEmptyBoard(), []);
 
@@ -81,6 +86,9 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
   const lastTs = useRef(0);
   const timeline = useRef<OpponentTimeline>(simulateOpponentRound(1, 1));
   const [oppScore, setOppScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [oppBoard, setOppBoard] = useState<Board>(() => createEmptyBoard());
+  const oppSession = useRef<Session | null>(null);
   const [banner, setBanner] = useState<Banner | null>(null);
   const bannerKey = useRef(0);
 
@@ -111,9 +119,9 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
   const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(fn, ms)); };
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const leftX = sceneW * 0.23;
-  const rightX = sceneW * 0.77;
-  const charY = 166;
+  const leftX = 12 + boardW / 2;
+  const rightX = W - 12 - boardW / 2;
+  const charY = 236;
 
   const pushFloat = useCallback((text: string, x: number, y: number, color: string, big = false) => {
     const id = floatId.current++;
@@ -127,6 +135,9 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
     setRound(n);
     myScoreRef.current = 0;
     setMyScore(0);
+    setCombo(0);
+    oppSession.current = null;
+    setOppBoard(createEmptyBoard());
     setOppScore(0);
     setSecs(0);
     elapsedRef.current = 0;
@@ -271,6 +282,35 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
     return () => clearInterval(id);
   }, [phase, endRound]);
 
+  // ---- rakip tahtası (görsel simülasyon: açgözlü hamleler)
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const w = weightsForProgress(0.3);
+    const id = setInterval(() => {
+      let sess = oppSession.current ?? createSession(createEmptyBoard(), hashSeed(matchSeed, roundRef.current, 77), w);
+      let best: { i: number; r: number; c: number; score: number } | null = null;
+      sess.hand.forEach((piece, i) => {
+        if (!piece) return;
+        const shape = getShape(piece.shapeId);
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if (!canPlace(sess.board, shape, r, c)) continue;
+            const ln = previewClears(sess.board, shape, piece.color, r, c);
+            const sc = (ln.rows.length + ln.cols.length) * 10 + Math.random() * 3 - (r < 2 ? 1 : 0);
+            if (!best || sc > best.score) best = { i, r, c, score: sc };
+          }
+        }
+      });
+      const pick = best as { i: number; r: number; c: number; score: number } | null;
+      const out = pick ? playMove(sess, pick.i, pick.r, pick.c, w) : null;
+      if (!out) sess = createSession(createEmptyBoard(), hashSeed(matchSeed, roundRef.current, Date.now() & 0xff), w);
+      else sess = out.session;
+      oppSession.current = sess;
+      setOppBoard(sess.board);
+    }, 1150);
+    return () => clearInterval(id);
+  }, [phase, matchSeed]);
+
   const fastForward = () => {
     if (phaseRef.current !== 'playing') return;
     haptic('medium');
@@ -280,6 +320,7 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
 
   // ---- oyun olayları
   const onMove = useCallback((m: MoveInfo) => {
+    setCombo(m.combo);
     myScoreRef.current += m.gained;
     setMyScore(myScoreRef.current);
   }, []);
@@ -334,137 +375,138 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
   const lead = myScore === oppScore ? 0 : myScore > oppScore ? 1 : -1;
   const danger = phase === 'playing' && remaining <= 10;
 
+  const myPct = Math.max(0.08, Math.min(0.92, (myScore + 1) / (myScore + oppScore + 2)));
+  const oppCombo = Math.max(1, Math.round(1 + (oppScore % 7) / 3));
+  const barsH = 26;
+
   return (
     <Screen>
       {toastNode}
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-      <View style={{ width: sceneW, justifyContent: 'center' }}>
-      {/* SAVAŞ SAHNESİ */}
-      <View style={{ borderRadius: 26, overflow: 'hidden', borderBottomWidth: 6, borderColor: '#07111F', boxShadow: '0 10px 20px rgba(8,20,38,0.3)' }}>
-        <LinearGradient colors={['#2F5384', '#142B47']} style={{ paddingHorizontal: 14, paddingTop: 6, paddingBottom: 10 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Pressable onPress={() => setExitAsk(true)} testID="battle-exit" hitSlop={10} style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="back" size={18} color="#fff" />
-            </Pressable>
-            <View style={{ alignItems: 'center' }}>
-              <Text style={{ color: '#9DB7D5', fontSize: 11, fontWeight: '900', letterSpacing: 1.4 }} testID="round-label">TUR {round}</Text>
-              <Text style={{ color: danger ? '#FF6B5A' : '#fff', fontSize: 30, fontWeight: '900', lineHeight: 34, fontVariant: ['tabular-nums'] }} testID="timer">{mmss(remaining)}</Text>
-            </View>
-            <Pressable onPress={fastForward} testID="fast-forward" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 34, borderRadius: 17, backgroundColor: 'rgba(245,183,49,0.2)', borderWidth: 1.5, borderColor: '#F5B731' }}>
-              <Icon name="fast" size={14} color="#F5B731" />
-              <Text style={{ color: '#F5B731', fontSize: 11.5, fontWeight: '900' }}>Turu Hızlandır</Text>
-            </Pressable>
-          </View>
+      {/* Arka plan: mavi | kırmızı */}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, flexDirection: 'row' }} pointerEvents="none">
+        <LinearGradient colors={['#17407A', '#0A1F40']} style={{ flex: 1 }} />
+        <LinearGradient colors={['#7A2A1B', '#3A120C']} style={{ flex: 1 }} />
+        <View style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 3, marginLeft: -1.5, backgroundColor: '#FFE9A8', opacity: 0.75, boxShadow: '0 0 14px 4px rgba(255,200,120,0.7)' }} />
+      </View>
 
-          <View style={{ flexDirection: 'row', gap: 14, marginTop: 6 }}>
-            <HpBar name={profile.name} hp={myHp} max={myMaxHp} align="left" testID="hp-me">
-              {flags.shield && <StatusChip icon="shield" text="Kalkan" color="#16A36E" />}
-              {flags.ice && <StatusChip icon="snow" text="Buz" color="#3D8BD9" />}
-              {flags.doubleLeft > 0 && <StatusChip icon="x2" text={`${flags.doubleLeft}sn`} color="#C98A0A" />}
-            </HpBar>
-            <HpBar name={opp.name} hp={oppHp} max={oppMaxHp} align="right" testID="hp-opp">
-              {oppFlagView.shield && <StatusChip icon="shield" text="Kalkan" color="#16A36E" />}
-              {oppFlagView.ice && <StatusChip icon="snow" text="Buz" color="#3D8BD9" />}
-            </HpBar>
+      {/* Üst bar */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingTop: 6, height: 44 }}>
+        <Pressable onPress={() => setExitAsk(true)} testID="battle-exit" hitSlop={8} style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: '#2F8CE8', borderBottomWidth: 3, borderColor: '#1B63BD', alignItems: 'center', justifyContent: 'center', marginRight: 8 }}>
+          <Icon name="close" size={18} color="#fff" />
+        </Pressable>
+        <PlayerChip name={profile.name} level={levelFromXp(profile.xp)} color={profile.avatarColor} side="left" />
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, backgroundColor: 'rgba(8,16,32,0.7)', borderRadius: 14, paddingHorizontal: 16, paddingVertical: 2, borderWidth: 1.5, borderColor: danger ? '#FF6B5A' : '#6FA8E8' }}>
+            <Text style={{ color: '#9DB7D5', fontSize: 11, fontWeight: '900', letterSpacing: 1 }} testID="round-label">TUR {round} · SÜRE:</Text>
+            <Text style={{ color: danger ? '#FF6B5A' : '#fff', fontSize: 22, fontWeight: '900', fontVariant: ['tabular-nums'] }} testID="timer">{mmss(remaining)}</Text>
           </View>
+        </View>
+        <PlayerChip name={`RAKİP: ${opp.name}`} level={opp.level} color="#3D8BD9" side="right" />
+      </View>
 
-          {/* karakterler */}
-          <View style={{ height: 104, marginTop: 2 }}>
-            <View style={{ position: 'absolute', left: leftX - 39 - 14, bottom: 0 }}>
-              <Character equipped={inv.equipped} tint={profile.avatarColor} size={104} anim={meAnim} lungeDistance={sceneW * 0.34} />
-            </View>
-            <View style={{ position: 'absolute', left: rightX - 39 - 14, bottom: 0 }}>
-              <Character equipped={opp.loadout.equipped} tint="#3D8BD9" size={104} flip anim={oppAnim} lungeDistance={sceneW * 0.34} />
-            </View>
-            <View style={{ position: 'absolute', left: 0, right: 0, top: 18, alignItems: 'center' }}>
-              <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 2 }}>
-                <Text style={{ color: '#F5B731', fontWeight: '900', fontSize: 15 }}>VS</Text>
+      {/* Skor çubuğu + VS */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', height: barsH, paddingHorizontal: 12, marginTop: 2 }}>
+        <View style={{ flex: 1, height: 22, borderRadius: 11, backgroundColor: 'rgba(8,16,32,0.55)', borderWidth: 1.5, borderColor: '#4FA8F0', overflow: 'hidden', justifyContent: 'center' }}>
+          <LinearGradient colors={['#49D3F0', '#2F8CE8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${myPct * 100}%` }} />
+          <Text style={{ color: lead === 1 ? '#FFE9A8' : '#fff', fontWeight: '900', fontSize: 13, marginLeft: 12 }} testID="score-me">{myScore.toLocaleString('tr-TR')}</Text>
+        </View>
+        <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#142B47', borderWidth: 2.5, borderColor: '#F5B731', alignItems: 'center', justifyContent: 'center', marginHorizontal: -4, zIndex: 2 }}>
+          <Text style={{ color: '#F5B731', fontWeight: '900', fontSize: 15 }}>VS</Text>
+        </View>
+        <View style={{ flex: 1, height: 22, borderRadius: 11, backgroundColor: 'rgba(8,16,32,0.55)', borderWidth: 1.5, borderColor: '#F08A5A', overflow: 'hidden', justifyContent: 'center', alignItems: 'flex-end' }}>
+          <LinearGradient colors={['#F0A05A', '#E04636']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: `${(1 - myPct) * 100}%` }} />
+          <Text style={{ color: lead === -1 ? '#FFE9A8' : '#fff', fontWeight: '900', fontSize: 13, marginRight: 12 }} testID="score-opp">{oppScore.toLocaleString('tr-TR')}</Text>
+        </View>
+      </View>
+
+      {/* Ana alan */}
+      <View style={{ flex: 1, flexDirection: 'row', paddingHorizontal: 12, paddingTop: 4, alignItems: 'flex-start' }}>
+        {/* Sol: ben */}
+        <View style={{ alignItems: 'flex-start' }}>
+          <BoardPlate width={boardW} name="BEN" hp={myHp} max={myMaxHp} hpTestID="hp-me" combo={combo} side="left" color={profile.avatarColor}>
+            {flags.shield && <StatusChip icon="shield" text="Kalkan" color="#16A36E" />}
+            {flags.ice && <StatusChip icon="snow" text="Buz" color="#3D8BD9" />}
+            {flags.doubleLeft > 0 && <StatusChip icon="x2" text={`${flags.doubleLeft}sn`} color="#C98A0A" />}
+          </BoardPlate>
+          <BlockGame
+            ref={gameRef}
+            initialBoard={emptyBoard}
+            seed={hashSeed(matchSeed, 1, 9)}
+            getWeights={getWeights}
+            cs={cs}
+            disabled={phase !== 'playing'}
+            getScoreMultiplier={getMult}
+            onMove={onMove}
+            onBonusScore={onBonus}
+            onNoMoves={onNoMoves}
+          />
+        </View>
+
+        {/* Orta: yetenekler */}
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingTop: 30 }}>
+          {mySkills.length === 0 && <T muted style={{ fontSize: 11, fontWeight: '700', textAlign: 'center', color: '#9DB7D5' }}>Yetenek kuşanmadın{'\n'}Arena › Yetenekler</T>}
+          {mySkills.map((id) => {
+            const def = getSkill(id);
+            const lvl = myLevels[id] ?? 1;
+            const left = Math.max(0, (cdEnd.current[id] ?? 0) - elapsedRef.current);
+            const total = skillCooldown(id, lvl);
+            const active = (id === 'ice' && flags.ice) || (id === 'shield' && flags.shield) || (id === 'double' && flags.doubleLeft > 0);
+            return (
+              <View key={id} style={{ alignItems: 'center', gap: 2 }}>
+                <Surface3D
+                  testID={`skill-btn-${id}`}
+                  colors={[def.color, def.color]}
+                  edge="rgba(0,0,0,0.45)"
+                  radius={16}
+                  depth={4}
+                  disabled={phase !== 'playing'}
+                  onPress={() => useSkill(id)}
+                  faceStyle={{ borderWidth: active ? 3 : 0, borderColor: '#fff', borderRadius: 16 }}
+                >
+                  <SkillButtonFace cooldownPct={left > 0 ? left / total : 0}>
+                    <Icon name={def.icon as never} size={24} color="#fff" />
+                    {left > 0 && <Text style={{ position: 'absolute', color: '#fff', fontWeight: '900', fontSize: 16 }}>{Math.ceil(left)}</Text>}
+                  </SkillButtonFace>
+                </Surface3D>
+                <Text style={{ color: '#fff', fontSize: 10.5, fontWeight: '800' }}>{def.name} <Text style={{ color: '#9DB7D5', fontSize: 9.5 }}>sv.{lvl}</Text></Text>
               </View>
-            </View>
-          </View>
+            );
+          })}
+          <Pressable onPress={fastForward} testID="fast-forward" hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: 'rgba(245,183,49,0.2)', borderWidth: 1.5, borderColor: '#F5B731' }}>
+            <Icon name="fast" size={13} color="#F5B731" />
+            <Text style={{ color: '#F5B731', fontSize: 10.5, fontWeight: '900' }}>Turu Hızlandır</Text>
+          </Pressable>
+        </View>
 
-          {/* tur skoru */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
-            <ScoreBox label="SEN" value={myScore} lead={lead === 1} testID="score-me" />
-            <View style={{ flex: 1.2, height: 8, borderRadius: 4, backgroundColor: '#E04636', overflow: 'hidden', flexDirection: 'row' }}>
-              <View style={{ flex: Math.max(1, myScore), backgroundColor: '#16A36E' }} />
-              <View style={{ flex: Math.max(1, oppScore), backgroundColor: '#E04636' }} />
-            </View>
-            <ScoreBox label="RAKİP" value={oppScore} lead={lead === -1} align="right" testID="score-opp" />
-          </View>
-
-          {/* efekt katmanı */}
-          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, pointerEvents: 'none' }}>
-            <Projectile fromX={proj.from === 'left' ? leftX + 20 : rightX - 20} toX={proj.from === 'left' ? rightX - 10 : leftX + 10} y={charY} color={proj.color} runKey={proj.key} />
-            <ShieldBubble x={shieldFx.side === 'left' ? leftX : rightX} y={charY} runKey={shieldFx.key} />
-            {floats.map((f) => <FloatingText key={f.id} fx={f} />)}
-          </View>
-        </LinearGradient>
+        {/* Sağ: rakip */}
+        <View style={{ alignItems: 'flex-end' }}>
+          <BoardPlate width={boardW} name={opp.name} hp={oppHp} max={oppMaxHp} hpTestID="hp-opp" combo={phase === 'playing' ? oppCombo : 0} side="right" color="#3D8BD9">
+            {oppFlagView.shield && <StatusChip icon="shield" text="Kalkan" color="#16A36E" />}
+            {oppFlagView.ice && <StatusChip icon="snow" text="Buz" color="#3D8BD9" />}
+          </BoardPlate>
+          <BoardView board={oppBoard} cs={cs} />
+        </View>
       </View>
 
-      {/* YETENEK BUTONLARI */}
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8, paddingHorizontal: 6 }}>
-        {mySkills.length === 0 && <T muted style={{ fontSize: 12, fontWeight: '700' }}>Yetenek kuşanmadın — Arena › Yetenekler</T>}
-        {mySkills.map((id) => {
-          const def = getSkill(id);
-          const lvl = myLevels[id] ?? 1;
-          const left = Math.max(0, (cdEnd.current[id] ?? 0) - elapsedRef.current);
-          const total = skillCooldown(id, lvl);
-          const active = (id === 'ice' && flags.ice) || (id === 'shield' && flags.shield) || (id === 'double' && flags.doubleLeft > 0);
-          return (
-            <View key={id} style={{ alignItems: 'center', gap: 3 }}>
-              <Surface3D
-                testID={`skill-btn-${id}`}
-                colors={[def.color, def.color]}
-                edge="rgba(0,0,0,0.45)"
-                radius={18}
-                depth={5}
-                disabled={phase !== 'playing'}
-                onPress={() => useSkill(id)}
-                faceStyle={{ borderWidth: active ? 3 : 0, borderColor: '#fff', borderRadius: 18 }}
-              >
-                <SkillButtonFace cooldownPct={left > 0 ? left / total : 0}>
-                  <Icon name={def.icon as never} size={28} color="#fff" />
-                  {left > 0 && <Text style={{ position: 'absolute', color: '#fff', fontWeight: '900', fontSize: 17 }}>{Math.ceil(left)}</Text>}
-                </SkillButtonFace>
-              </Surface3D>
-              <T style={{ fontSize: 11, fontWeight: '800' }}>{def.name} <T muted style={{ fontSize: 10 }}>sv.{lvl}</T></T>
-            </View>
-          );
-        })}
-      </View>
-
-      </View>
-      {/* TAHTA */}
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <BlockGame
-          ref={gameRef}
-          initialBoard={emptyBoard}
-          seed={hashSeed(matchSeed, 1, 9)}
-          getWeights={getWeights}
-          cs={cs}
-          disabled={phase !== 'playing'}
-          getScoreMultiplier={getMult}
-          onMove={onMove}
-          onBonusScore={onBonus}
-          onNoMoves={onNoMoves}
-        />
-      </View>
-
+      {/* efekt katmanı */}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, pointerEvents: 'none' }}>
+        <Projectile fromX={proj.from === 'left' ? leftX + 40 : rightX - 40} toX={proj.from === 'left' ? rightX - 20 : leftX + 20} y={charY} color={proj.color} runKey={proj.key} />
+        <ShieldBubble x={shieldFx.side === 'left' ? leftX : rightX} y={charY} runKey={shieldFx.key} />
+        {floats.map((f) => <FloatingText key={f.id} fx={f} />)}
       </View>
 
       {/* Banner / saldırı yazısı */}
       {banner && (
-        <Animated.View key={banner.key} entering={ZoomIn.duration(260)} exiting={FadeOut.duration(180)} style={{ position: 'absolute', top: 110, left: 0, width: sceneW, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
-          <View style={{ backgroundColor: banner.color, paddingHorizontal: 22, paddingVertical: 8, borderRadius: 20, borderBottomWidth: 5, borderColor: 'rgba(0,0,0,0.3)', alignItems: 'center', boxShadow: '0 12px 24px rgba(0,0,0,0.35)' }} testID="banner">
+        <Animated.View key={banner.key} entering={ZoomIn.duration(260)} exiting={FadeOut.duration(180)} style={{ position: 'absolute', top: 150, left: 0, width: W, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
+          <View style={{ backgroundColor: banner.color, paddingHorizontal: 24, paddingVertical: 8, borderRadius: 20, borderBottomWidth: 5, borderColor: 'rgba(0,0,0,0.3)', alignItems: 'center', boxShadow: '0 12px 24px rgba(0,0,0,0.35)' }} testID="banner">
             <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', letterSpacing: 1 }}>{banner.title}</Text>
             {!!banner.sub && <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: 14, fontWeight: '800' }}>{banner.sub}</Text>}
           </View>
         </Animated.View>
       )}
       {attackLabel && (
-        <Animated.View key={attackLabel.key} entering={ZoomIn.duration(200)} exiting={FadeOut.duration(150)} style={{ position: 'absolute', top: 100, left: 0, width: sceneW, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
-          <Text style={{ color: attackLabel.color, fontSize: 36, fontWeight: '900', letterSpacing: 1.5, textShadowColor: 'rgba(8,20,38,0.8)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 4 }} testID="attack-label">{attackLabel.text}</Text>
+        <Animated.View key={attackLabel.key} entering={ZoomIn.duration(200)} exiting={FadeOut.duration(150)} style={{ position: 'absolute', top: 120, left: 0, width: W, alignItems: 'center', zIndex: 90, pointerEvents: 'none' }}>
+          <Text style={{ color: attackLabel.color, fontSize: 38, fontWeight: '900', letterSpacing: 1.5, textShadowColor: 'rgba(8,20,38,0.8)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 4 }} testID="attack-label">{attackLabel.text}</Text>
         </Animated.View>
       )}
 
@@ -480,32 +522,89 @@ function BattleInner({ opp, onRematch }: { opp: Opponent; onRematch: () => void 
         </View>
       </Overlay>
 
-      {/* Zafer / Yenilgi */}
-      <Overlay visible={!!result} dismissable={false}>
-        {result && (
-          <Animated.View entering={FadeIn.duration(300)} style={{ backgroundColor: p.card, borderRadius: 30, padding: 22, gap: 10, alignItems: 'center', borderBottomWidth: 7, borderColor: result.won ? '#16A36E' : '#E04636' }} testID="match-result">
-            <Text style={{ fontSize: 40, fontWeight: '900', color: result.won ? '#16A36E' : '#E04636', letterSpacing: 1 }}>{result.won ? 'ZAFER!' : 'YENİLGİ'}</Text>
-            <T muted style={{ fontWeight: '700' }}>{result.won ? `${opp.name} yenildi · ${round} tur` : `${opp.name} bu sefer önde · ${round} tur`}</T>
-            <View style={{ flexDirection: 'row', gap: 10, marginVertical: 4 }}>
-              <Reward icon={<TrophyIcon size={26} />} text={`${(result.settlement?.trophiesDelta ?? 0) >= 0 ? '+' : ''}${result.settlement?.trophiesDelta ?? 0}`} label="Kupa" />
-              <Reward icon={<CoinIcon size={26} />} text={`+${result.settlement?.gold ?? 0}`} label="Altın" />
+      {/* Maç sonu */}
+      {result && (
+        <Animated.View entering={FadeIn.duration(300)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 100, pointerEvents: 'box-none' }} testID="match-result">
+          <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: result.won ? 'rgba(10,60,40,0.35)' : 'rgba(60,10,10,0.45)' }} pointerEvents="none" />
+          <View style={{ alignItems: 'center', marginTop: 4 }} pointerEvents="none">
+            <Text style={{ color: '#fff', fontWeight: '900', fontSize: 13, letterSpacing: 1.5 }}>SÜRE DOLDU / MAÇ BİTTİ</Text>
+            <View style={{ marginTop: 4, paddingHorizontal: 40, paddingVertical: 6, borderRadius: 20, backgroundColor: 'rgba(40,36,44,0.92)', borderWidth: 3, borderColor: result.won ? '#F5B731' : '#8795A8', alignItems: 'center' }}>
+              <Text style={{ color: result.won ? '#FFD25E' : '#FF8A4A', fontWeight: '900', fontSize: 30, letterSpacing: 1, textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 3 }}>{result.won ? 'DÜELLO KAZANILDI' : 'DÜELLO KAYBEDİLDİ'}</Text>
+              <Text style={{ color: result.won ? '#16E08C' : '#FF4A3A', fontWeight: '900', fontSize: 34, lineHeight: 36, letterSpacing: 1 }}>{result.won ? 'ZAFER!' : 'YENİLDİN!'}</Text>
             </View>
-            {result.settlement?.boxTier && (
-              <View style={{ alignItems: 'center', gap: 4 }}>
-                <T style={{ fontWeight: '900' }}>Ödül Kutusu Kazandın!</T>
-                <Chest tier={result.settlement.boxTier} size={96} />
-                <Button3D label="Kutuyu Aç" variant="gold" size="sm" icon="star" onPress={() => setOpenBox(result.settlement!.boxTier)} testID="result-open-box" />
+            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 12, marginTop: 4 }}>{result.won ? `${opp.name} yenildi · ${round} tur` : `${opp.name} bu sefer önde · ${round} tur`}</Text>
+          </View>
+          {result.settlement?.boxTier && (
+            <View style={{ position: 'absolute', left: W / 2 - 70, top: 150, width: 140, alignItems: 'center', gap: 2 }}>
+              <Text style={{ color: '#fff', fontWeight: '900', fontSize: 12 }}>Ödül Kutusu Kazandın!</Text>
+              <Chest tier={result.settlement.boxTier} size={84} />
+              <Button3D label="Kutuyu Aç" variant="gold" size="sm" icon="star" onPress={() => setOpenBox(result.settlement!.boxTier)} testID="result-open-box" />
+            </View>
+          )}
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 8, alignItems: 'center' }}>
+            <View style={{ backgroundColor: 'rgba(20,32,56,0.95)', borderRadius: 22, borderWidth: 2.5, borderColor: '#4A6A9A', paddingHorizontal: 18, paddingVertical: 8, alignItems: 'center', gap: 8 }}>
+              <View style={{ flexDirection: 'row', gap: 22, alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ color: (result.settlement?.trophiesDelta ?? 0) >= 0 ? '#16E08C' : '#FF6B5A', fontWeight: '900', fontSize: 20 }}>{(result.settlement?.trophiesDelta ?? 0) >= 0 ? '+' : ''}{result.settlement?.trophiesDelta ?? 0}</Text>
+                  <TrophyIcon size={24} />
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <Text style={{ color: '#FFD25E', fontWeight: '900', fontSize: 20 }}>+{result.settlement?.gold ?? 0}</Text>
+                  <CoinIcon size={24} />
+                </View>
               </View>
-            )}
-            <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 4 }}>
-              <Button3D label="Tekrar Oyna" variant="coral" style={{ flex: 1 }} onPress={onRematch} testID="rematch" />
-              <Button3D label="Lobiye Dön" variant="sky" style={{ flex: 1 }} onPress={() => router.back()} testID="to-lobby" />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <Button3D label="Lobiye Dön" variant="sky" icon="home" onPress={() => router.back()} testID="to-lobby" />
+                <Button3D label="Tekrar Oyna" variant="gold" icon="refresh" onPress={onRematch} testID="rematch" />
+              </View>
             </View>
-          </Animated.View>
-        )}
-      </Overlay>
+          </View>
+        </Animated.View>
+      )}
       {openBox && <BoxOpenOverlay tier={openBox} onClose={() => setOpenBox(null)} />}
     </Screen>
+  );
+}
+
+function PlayerChip({ name, level, color, side }: { name: string; level: number; color: string; side: 'left' | 'right' }) {
+  const left = side === 'left';
+  return (
+    <View style={{ flexDirection: left ? 'row' : 'row-reverse', alignItems: 'center', gap: 8, backgroundColor: left ? 'rgba(47,140,232,0.35)' : 'rgba(224,100,60,0.35)', borderRadius: 18, paddingVertical: 3, paddingHorizontal: 6, borderWidth: 1.5, borderColor: left ? '#4FA8F0' : '#F08A5A', maxWidth: 190 }}>
+      <Avatar name={name.replace('RAKİP: ', '')} color={color} size={30} />
+      <View style={{ alignItems: left ? 'flex-start' : 'flex-end', flexShrink: 1 }}>
+        <Text style={{ color: '#fff', fontWeight: '900', fontSize: 13 }} numberOfLines={1}>{name}</Text>
+        <Text style={{ color: '#CFE2F5', fontWeight: '700', fontSize: 10.5 }}>Lv. {level}</Text>
+      </View>
+    </View>
+  );
+}
+
+function BoardPlate({
+  width, name, hp, max, hpTestID, combo, side, color, children,
+}: { width: number; name: string; hp: number; max: number; hpTestID: string; combo: number; side: 'left' | 'right'; color: string; children?: React.ReactNode }) {
+  const left = side === 'left';
+  const pct = Math.max(0, hp / max);
+  const hpColor = pct > 0.5 ? '#2BBF86' : pct > 0.25 ? '#F5B731' : '#E04636';
+  return (
+    <View style={{ width, height: 34, marginBottom: 3, borderRadius: 14, flexDirection: left ? 'row' : 'row-reverse', alignItems: 'center', gap: 8, paddingHorizontal: 6, backgroundColor: left ? 'rgba(30,90,170,0.7)' : 'rgba(170,70,40,0.7)', borderWidth: 2, borderColor: left ? '#4FA8F0' : '#F08A5A' }}>
+      <Avatar name={name} color={color} size={24} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <View style={{ flexDirection: left ? 'row' : 'row-reverse', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 12.5 }} numberOfLines={1}>{name}</Text>
+          <Text style={{ color: '#CFE2F5', fontWeight: '900', fontSize: 10.5 }} numberOfLines={1} testID={hpTestID}>{Math.max(0, Math.round(hp))}/{max} HP</Text>
+        </View>
+        <View style={{ height: 7, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.45)', overflow: 'hidden', alignItems: left ? 'flex-start' : 'flex-end' }}>
+          <View style={{ width: `${pct * 100}%`, height: 7, borderRadius: 4, backgroundColor: hpColor }} />
+        </View>
+      </View>
+      {combo > 1 && (
+        <View style={{ alignItems: 'center' }}>
+          <Text style={{ color: '#FFD25E', fontWeight: '900', fontSize: 16, lineHeight: 16 }}>{combo}x</Text>
+          <Text style={{ color: '#fff', fontWeight: '900', fontSize: 7.5 }}>COMBO!</Text>
+        </View>
+      )}
+      <View style={{ position: 'absolute', top: 31, [left ? 'left' : 'right']: 8, flexDirection: 'row', gap: 3, zIndex: 5 }}>{children}</View>
+    </View>
   );
 }
 
