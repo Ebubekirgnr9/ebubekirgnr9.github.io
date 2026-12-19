@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b1410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Fatih Olsaydın? — 1453 Kuşatma Prototipi</title>
+<style>
+  :root{--bg:#1b1410;--card:rgba(27,20,16,.86);--gold:#e0b45a;--red:#c0392b;--txt:#f3e9d6;--mut:#b9a98c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .card{background:var(--card);border:1px solid rgba(224,180,90,.28);border-radius:12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #hud{position:fixed;left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));padding:8px 10px;font-size:12.5px;min-width:150px;pointer-events:none}
+  #hud b{color:var(--gold)}
+  #hud .row{display:flex;justify-content:space-between;gap:12px}
+  #bar{height:5px;background:#3a2c22;border-radius:3px;margin-top:5px;overflow:hidden}
+  #bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c0392b,#e0b45a)}
+  #top-r{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));display:flex;gap:6px}
+  .ib{width:38px;height:38px;border-radius:10px;border:1px solid rgba(224,180,90,.35);background:var(--card);color:var(--txt);font-size:17px;cursor:pointer}
+  .ib.on{background:#5b4220;border-color:var(--gold)}
+  #panel{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));width:min(620px,calc(100% - 16px));padding:8px 10px 10px}
+  .tabs{display:flex;gap:6px;margin-bottom:6px}
+  .tab{flex:1;padding:7px 4px;border-radius:9px;border:1px solid rgba(224,180,90,.3);background:#2a1f18;color:var(--txt);font-size:13px;cursor:pointer}
+  .tab.on{background:#6b4a1e;border-color:var(--gold);font-weight:600}
+  .seg{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+  .seg .tab{flex:0 0 auto;padding:5px 12px}
+  .seg span{color:var(--mut);font-size:12px;margin-right:2px}
+  .sl{display:grid;grid-template-columns:92px 1fr 62px;align-items:center;gap:8px;margin:3px 0}
+  .sl label{color:var(--mut);font-size:12.5px}
+  .sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--gold);font-size:13px}
+  input[type=range]{width:100%;height:28px;accent-color:var(--gold);margin:0}
+  #panel.folded .sl,#panel.folded #info,#panel.folded #mats{display:none}
+  #info{font-size:12px;color:var(--mut);margin:5px 0 7px;min-height:32px}
+  #info b{color:var(--txt);font-weight:600}
+  #info .warn{color:#ff8a6b}
+  .btns{display:flex;gap:6px}
+  .btn{flex:1;padding:11px 6px;border-radius:10px;border:1px solid rgba(224,180,90,.4);background:#2a1f18;color:var(--txt);font-size:14px;cursor:pointer}
+  .btn.fire{flex:2.2;background:linear-gradient(#d4472f,#9b2a1b);border-color:#ff9c80;font-weight:700;font-size:16px;letter-spacing:.5px;position:relative;overflow:hidden}
+  .btn.fire[disabled]{filter:grayscale(.7) brightness(.7)}
+  .btn.fire i{position:absolute;left:0;bottom:0;height:4px;background:var(--gold);width:0}
+  #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);padding:10px 16px;border-radius:12px;background:rgba(10,6,4,.88);border:1px solid var(--gold);color:var(--txt);font-size:15px;text-align:center;max-width:86%;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(8,5,3,.78);z-index:10;padding:14px}
+  .ov.show{display:flex}
+  .ov .box{max-width:560px;max-height:92vh;overflow:auto;padding:18px 20px}
+  .ov h1{margin:0 0 4px;font-size:22px;color:var(--gold)}
+  .ov h2{margin:12px 0 4px;font-size:14px;color:var(--gold)}
+  .ov p,.ov li{color:#e3d6bd;font-size:13.5px;margin:4px 0}
+  .ov ul{padding-left:18px;margin:4px 0}
+  .ov .btn{margin-top:12px;width:100%}
+  .small{font-size:11.5px;color:var(--mut)}
+  @media (orientation:landscape) and (max-height:520px){
+    #panel{left:auto;right:max(8px,env(safe-area-inset-right));transform:none;width:330px;top:54px;bottom:8px;overflow-y:auto}
+    #hud{font-size:11.5px}
+    .sl{margin:0}input[type=range]{height:22px}#info{font-size:11px;min-height:0;margin:3px 0}.tab{padding:5px 2px;font-size:12px}
+    .btns{position:sticky;bottom:0;background:var(--bg);padding-top:4px}.btn{padding:8px 4px}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="card">
+  <div class="row"><span>Gün</span><b id="h-day">1 / 53</b></div>
+  <div class="row"><span>Bugünkü atış hakkı</span><b id="h-left">8</b></div>
+  <div class="row"><span>Toplam atış</span><b id="h-shots">0</b></div>
+  <div class="row"><span>Sur bütünlüğü</span><b id="h-int">100%</b></div>
+  <div id="bar"><i id="h-bar"></i></div>
+</div>
+
+<div id="top-r">
+  <button class="ib on" id="b-prev" title="Yörünge önizleme">⌖</button>
+  <button class="ib on" id="b-snd" title="Ses">🔊</button>
+  <button class="ib" id="b-help" title="Nasıl oynanır">?</button>
+</div>
+
+<div id="toast"></div>
+
+<div id="panel" class="card">
+  <div class="tabs"><div class="tabs" id="tabs" style="flex:1;margin:0"></div><button class="ib" id="b-fold" style="width:34px;height:auto" title="Paneli daralt">▾</button></div>
+  <div class="seg" id="mats"><span>Gülle:</span></div>
+  <div class="sl"><label>Mevzi (x)</label><input type="range" id="s-x" min="-45" max="45" step="1" value="0"><output id="o-x"></output></div>
+  <div class="sl"><label>Yön</label><input type="range" id="s-az" min="-25" max="25" step="0.1" value="0"><output id="o-az"></output></div>
+  <div class="sl"><label>Yükseliş</label><input type="range" id="s-el" min="-2" max="20" step="0.1" value="3"><output id="o-el"></output></div>
+  <div class="sl"><label id="l-pw">Barut</label><input type="range" id="s-pw" min="1" max="60" step="0.5" value="28"><output id="o-pw"></output></div>
+  <div id="info"></div>
+  <div class="btns">
+    <button class="btn" id="b-view">Duvar</button>
+    <button class="btn fire" id="b-fire">ATEŞ!<i id="rl"></i></button>
+    <button class="btn" id="b-day">Günü bitir</button>
+  </div>
+</div>
+
+<div class="ov show" id="ov-intro">
+  <div class="box card">
+    <h1>Fatih Olsaydın?</h1>
+    <div class="small">1453 İstanbul Kuşatması · Fizik prototipi</div>
+    <h2>Amaç</h2>
+    <p>Theodosius surlarının hendek, dış sur ve iç sur katmanlarından geçen <b>3,75 m genişliğinde bir gedik</b> aç. 6 Nisan – 29 Mayıs 1453 arasındaki 53 günün içinde başar.</p>
+    <h2>Nasıl oynanır</h2>
+    <ul>
+      <li>Silah ve gülle seç. Ekranı sürükleyerek nişan al (yön/yükseliş), barutu ya da karşı ağırlığı ayarla.</li>
+      <li>Gülle gerçek balistikle uçar: yerçekimi, hava direnci, kütle, hız. Çarpma enerjisi surun bloklarını kırar.</li>
+      <li>Taş gülle çarpınca parçalanır, enerjisinin bir kısmı boşa gider. Demir gülle daha etkilidir, ama bir atış hakkına değil <b>iki</b> atış hakkına mal olur ve daha geç yüklenir.</li>
+      <li>Fazla barut namluyu çatlatır. Urban'ın topu da böyle sorunlar yaşamıştı.</li>
+      <li>Günde yalnızca 8 atış hakkın var. Gece Bizanslılar surları onarır, boşlukları ahşap çitle kapatır. Bu yüzden atışlarını aynı noktaya yığ.</li>
+      <li>Mancınık gücü zayıf ama yay atışla siperleri ve kule tepelerini temizler.</li>
+    </ul>
+    <p class="small">Sur planı şematiktir: Theodosius surlarının yapısı (hendek, dış sur, teras, iç sur, kuleler, tuğla ve taş bantlı örgü) ölçekli olarak sadeleştirilmiş, birebir bir rekonstrüksiyon değildir. Fizik değerleri oyun için kalibre edilmiştir.</p>
+    <button class="btn fire" id="b-start" style="flex:none">KUŞATMAYI BAŞLAT</button>
+  </div>
+</div>
+
+<div class="ov" id="ov-end">
+  <div class="box card">
+    <h1 id="e-title"></h1>
+    <p id="e-text"></p>
+    <button class="btn fire" id="b-again" style="flex:none">TEKRAR OYNA</button>
+  </div>
+</div>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
