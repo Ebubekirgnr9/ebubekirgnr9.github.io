@@ -1,5 +1,5 @@
-import { CATEGORIES, findNearby, searchAddress, parseCoords, formatDistance, distance } from './places.js';
-import { buildTimeline, drawFrame, FORMATS } from './render.js';
+import { CATEGORIES, CUSTOM, findNearby, searchAddress, parseCoords, formatDistance, distance } from './places.js';
+import { buildTimeline, drawFrame, loadAssets, FORMATS } from './render.js';
 import { play } from './player.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,7 +26,7 @@ function still() {
   if (running) return;
   readForm();
   [canvas.width, canvas.height] = FORMATS[state.format];
-  drawFrame(canvas.getContext('2d'), state, buildTimeline(state), 2.8);
+  drawFrame(canvas.getContext('2d'), state, buildTimeline(state), 3.2);
 }
 for (const id of [...FIELDS, 'origSound']) $(id).addEventListener('input', still);
 
@@ -43,7 +43,7 @@ function listClips() {
     return el('li', {},
       el('span', { textContent: `${i + 1}. ${clip.name} (${Math.round(clip.video.duration || 0)} sn)` }),
       el('button', { type: 'button', textContent: '↑', title: 'Yukarı taşı', disabled: i === 0, onclick: () => move(i - 1) }),
-      el('button', { type: 'button', textContent: '✕', title: 'Kaldır', onclick: () => { state.clips.splice(i, 1); URL.revokeObjectURL(clip.video.src); listClips(); } }));
+      el('button', { type: 'button', textContent: '✕', title: 'Kaldır', onclick: () => { state.clips.splice(i, 1); URL.revokeObjectURL(clip.video.src); listClips(); still(); } }));
   }));
 }
 
@@ -56,6 +56,7 @@ $('videos').addEventListener('change', async (e) => {
   }
   e.target.value = '';
   listClips();
+  still();
 });
 
 $('logo').addEventListener('change', async (e) => {
@@ -82,6 +83,7 @@ let marker, circle;
 function setCenter(pos, zoom) {
   state.center = pos;
   state.places = [];
+  adding = null;
   $('placeList').replaceChildren();
   marker?.remove();
   circle?.remove();
@@ -89,7 +91,23 @@ function setCenter(pos, zoom) {
   circle = L.circle([pos.lat, pos.lon], { radius: +$('radius').value, weight: 1 }).addTo(map);
   map.setView([pos.lat, pos.lon], zoom || map.getZoom());
 }
-map.on('click', (e) => setCenter({ lat: e.latlng.lat, lon: e.latlng.wrap().lng }));
+let adding = null; // elle eklenecek yerin adı; sıradaki tıklama konumunu belirler
+map.on('click', (e) => {
+  const pos = { lat: e.latlng.lat, lon: e.latlng.wrap().lng };
+  if (!adding) return setCenter(pos);
+  const selected = state.places.filter((p) => p.selected).length < MAX_PLACES;
+  state.places.unshift({ ...pos, name: adding, cat: CUSTOM, dist: distance(state.center, pos), selected });
+  adding = null;
+  listPlaces();
+  status('Yer eklendi.');
+});
+$('addPlaceBtn').addEventListener('click', () => {
+  if (!state.center) return status('Önce evin konumunu seç.');
+  adding = $('placeName').value.trim();
+  if (!adding) return status('Önce yerin adını yaz.');
+  $('placeName').value = '';
+  status(`Şimdi haritada "${adding}" yerine tıkla.`);
+});
 $('radius').addEventListener('change', () => circle?.setRadius(+$('radius').value));
 
 async function search() {
@@ -117,7 +135,7 @@ function listPlaces() {
       p.selected = box.checked;
     };
     const name = el('input', { type: 'text', value: p.name, ariaLabel: 'Yer adı', oninput: () => { p.name = name.value; } });
-    return el('li', {}, box, el('b', { textContent: p.cat.icon, title: p.cat.label }), name, el('small', { textContent: formatDistance(p.dist) }));
+    return el('li', {}, box, el('em', { textContent: p.cat.label }), name, el('small', { textContent: formatDistance(p.dist) }));
   }));
 }
 
@@ -178,4 +196,18 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && running) running.abort('Sekme arka plana geçtiği için durduruldu. Sekme önde kalacak şekilde tekrar dene.');
 });
 
-still();
+// Açık/kapalı düğme grupları gizli <select> alanlarını yönetir
+for (const group of document.querySelectorAll('[data-for]')) {
+  const select = $(group.dataset.for);
+  const mark = () => { for (const b of group.children) b.setAttribute('aria-pressed', String(b.dataset.value === select.value)); };
+  group.addEventListener('click', (e) => {
+    const button = e.target.closest('button');
+    if (!button) return;
+    select.value = button.dataset.value;
+    mark();
+    still();
+  });
+  mark();
+}
+
+loadAssets().then(still);

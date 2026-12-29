@@ -1,5 +1,5 @@
 // Zaman çizelgesini gerçek zamanlı oynatır; istenirse tuvali video dosyasına kaydeder.
-import { buildTimeline, drawFrame, FORMATS, FADE } from './render.js';
+import { buildTimeline, drawFrame, loadAssets, placesLayout, FORMATS, FADE } from './render.js';
 import { preloadMap, fitZoom } from './mapdraw.js';
 
 let audio; // AudioContext ve kaynaklar bir kez kurulur
@@ -52,14 +52,14 @@ export async function play(canvas, state, { record = false, signal, onProgress, 
     if (state.music) { state.music.currentTime = 0; state.music.loop = true; musicGain = wire(state.music, 0.7); }
 
     onStatus('Hazırlanıyor…');
-    await Promise.all(state.clips.map((c) => seekStart(c.video)));
+    await Promise.all([loadAssets(), ...state.clips.map((c) => seekStart(c.video))]);
     if (state.center) {
       const [w, h] = FORMATS[state.format];
       let ok = await preloadMap(state.center, 11, 15, w, h);
       const places = timeline.scenes.find((s) => s.type === 'places')?.places;
       if (places) {
-        const mw = w > h ? Math.round(w * 0.56) : w, mh = w > h ? h : Math.round(h * (h > w ? 0.55 : 0.5));
-        const z = Math.floor(fitZoom(state.center, places, mw * 0.82, mh * 0.78));
+        const { mapW: mw, mapH: mh } = placesLayout(w, h);
+        const z = Math.floor(fitZoom(state.center, places, mw * 0.78, mh * 0.72));
         ok = (await preloadMap(state.center, z, z, mw, mh)) && ok;
       }
       if (!ok) throw new Error('Harita görüntüleri indirilemedi. İnternet bağlantını kontrol edip tekrar dene.');

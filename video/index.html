@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tanıtım Videosu Stüdyosu</title>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>🎬 Tanıtım Videosu Stüdyosu</h1><p>Videoları yükle, konumu seç, videonu indir. Dosyaların bilgisayarından çıkmaz.</p></header>
+<header><div class="mark">▶</div><div><h1>Tanıtım Stüdyosu</h1><p>Videoları yükle, konumu seç, videonu indir.</p></div><span class="badge">Dosyaların bilgisayarından çıkmaz</span></header>
 <main>
 <div class="panel">
   <section>
-    <h2>1. Bilgiler</h2>
+    <h2><i>1</i>Bilgiler</h2>
     <label>Başlık<input id="title" placeholder="Deniz manzaralı 3+1 daire"></label>
     <label>Fiyat<input id="price" placeholder="4.750.000 TL"></label>
     <label>Kısa açıklama<input id="desc" placeholder="145 m² · Sıfır bina · Krediye uygun"></label>
@@ -20,13 +21,13 @@
     <label>Telefon / WhatsApp<input id="phone" placeholder="05xx xxx xx xx"></label>
   </section>
   <section>
-    <h2>2. Müşteri videoları</h2>
-    <input type="file" id="videos" accept="video/*" multiple>
+    <h2><i>2</i>Müşteri videoları</h2>
+    <label class="drop"><b>Videoları seç ya da buraya bırak</b><small>MP4 veya MOV, birden fazla olabilir</small><input type="file" id="videos" accept="video/*" multiple></label>
     <ul id="clipList" class="list"></ul>
     <label>Her videodan en fazla (saniye)<input type="number" id="maxClip" value="6" min="2" max="30"></label>
   </section>
   <section>
-    <h2>3. Konum</h2>
+    <h2><i>3</i>Konum</h2>
     <div class="row"><input id="search" placeholder="Adres yaz veya koordinat yapıştır (41.01, 29.02)"><button id="searchBtn" type="button">Bul</button></div>
     <div id="map"></div>
     <p class="hint">Haritaya tıklayarak da seçebilirsin.</p>
@@ -35,11 +36,24 @@
       <button id="nearbyBtn" type="button">Yakındaki yerleri bul</button>
     </div>
     <ul id="placeList" class="list places"></ul>
+    <div class="row"><input id="placeName" placeholder="Elle yer ekle: örn. Sahil yolu"><button id="addPlaceBtn" type="button">Haritadan seç</button></div>
   </section>
   <section>
-    <h2>4. Tasarım</h2>
-    <label>Şablon<select id="theme"><option value="modern">Modern</option><option value="luks">Lüks</option><option value="enerjik">Enerjik</option></select></label>
-    <label>Boyut<select id="format"><option value="9:16">Dikey 9:16 (Reels, TikTok)</option><option value="16:9">Yatay 16:9 (YouTube)</option><option value="1:1">Kare 1:1</option></select></label>
+    <h2><i>4</i>Tasarım</h2>
+    <p class="label">Şablon</p>
+    <div class="choices themes" data-for="theme">
+      <button type="button" data-value="modern"><span style="--a:#2f6bff;--b:#fff"></span>Modern</button>
+      <button type="button" data-value="luks"><span style="--a:#c9a45c;--b:#14120e"></span>Lüks</button>
+      <button type="button" data-value="enerjik"><span style="--a:#ff5630;--b:#fff8ef"></span>Enerjik</button>
+    </div>
+    <p class="label">Boyut</p>
+    <div class="choices" data-for="format">
+      <button type="button" data-value="9:16">Dikey 9:16</button>
+      <button type="button" data-value="16:9">Yatay 16:9</button>
+      <button type="button" data-value="1:1">Kare 1:1</button>
+    </div>
+    <select id="theme" hidden><option value="modern">Modern</option><option value="luks">Lüks</option><option value="enerjik">Enerjik</option></select>
+    <select id="format" hidden><option value="9:16">9:16</option><option value="16:9">16:9</option><option value="1:1">1:1</option></select>
     <label>Logo (isteğe bağlı)<input type="file" id="logo" accept="image/*"></label>
     <label>Müzik (isteğe bağlı)<input type="file" id="music" accept="audio/*"></label>
     <label class="check"><input type="checkbox" id="origSound" checked> Videoların kendi sesi de duyulsun</label>

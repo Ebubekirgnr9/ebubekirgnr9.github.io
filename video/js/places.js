@@ -2,15 +2,16 @@
 // İleride Google Places'a geçmek için yalnızca bu dosyayı değiştirmek yeterli.
 
 export const CATEGORIES = [
-  { id: 'okul', label: 'Okul', icon: '🏫', tags: [['amenity', 'school|university|kindergarten']] },
-  { id: 'saglik', label: 'Sağlık', icon: '🏥', tags: [['amenity', 'hospital|clinic|pharmacy']] },
-  { id: 'market', label: 'Market', icon: '🛒', tags: [['shop', 'supermarket']] },
-  { id: 'ulasim', label: 'Ulaşım', icon: '🚇', tags: [['railway', 'station|tram_stop'], ['highway', 'bus_stop'], ['amenity', 'ferry_terminal|bus_station']] },
-  { id: 'park', label: 'Park', icon: '🌳', tags: [['leisure', 'park']] },
-  { id: 'avm', label: 'AVM', icon: '🛍️', tags: [['shop', 'mall']] },
-  { id: 'ibadet', label: 'Cami', icon: '🕌', tags: [['amenity', 'place_of_worship']] },
-  { id: 'yemek', label: 'Restoran / Kafe', icon: '🍽️', tags: [['amenity', 'restaurant|cafe']] },
+  { id: 'okul', label: 'Okul', tags: [['amenity', 'school|university|kindergarten']] },
+  { id: 'saglik', label: 'Sağlık', tags: [['amenity', 'hospital|clinic|pharmacy']] },
+  { id: 'market', label: 'Market', tags: [['shop', 'supermarket']] },
+  { id: 'ulasim', label: 'Ulaşım', tags: [['railway', 'station|tram_stop'], ['highway', 'bus_stop'], ['amenity', 'ferry_terminal|bus_station']] },
+  { id: 'park', label: 'Park', tags: [['leisure', 'park']] },
+  { id: 'avm', label: 'AVM', tags: [['shop', 'mall']] },
+  { id: 'ibadet', label: 'Cami', tags: [['amenity', 'place_of_worship']] },
+  { id: 'yemek', label: 'Restoran / Kafe', tags: [['amenity', 'restaurant|cafe']] },
 ];
+export const CUSTOM = { id: 'diger', label: 'Diğer' };
 
 export function distance(a, b) {
   const R = 6371000, r = Math.PI / 180;
@@ -41,10 +42,15 @@ export async function searchAddress(text) {
 export async function findNearby(center, radius) {
   const around = `(around:${radius},${center.lat},${center.lon})`;
   const parts = CATEGORIES.flatMap((c) => c.tags.map(([k, v]) => `nwr["${k}"~"^(${v})$"]["name"]${around};`));
-  const res = await fetch('https://overpass-api.de/api/interpreter', {
-    method: 'POST',
-    body: new URLSearchParams({ data: `[out:json][timeout:25];(${parts.join('')});out center 600;` }),
-  });
+  let res;
+  try {
+    res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: new URLSearchParams({ data: `[out:json][timeout:25];(${parts.join('')});out center 600;` }),
+    });
+  } catch {
+    throw new Error('Yer arama servisine ulaşılamadı. Biraz sonra tekrar dene ya da yerleri elle ekle.');
+  }
   if (!res.ok) throw new Error('Harita servisi şu an yoğun (' + res.status + '). Biraz sonra tekrar dene.');
   return toPlaces(center, (await res.json()).elements);
 }
