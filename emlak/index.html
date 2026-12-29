@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mavi Kapı Gayrimenkul — Örnek Site</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../video/vendor/fonts/fonts.css">
+<style>
+:root{--ink:#0e1b2c;--ink2:#1b2f4a;--gold:#c9a45c;--cream:#f7f4ee;--mut:#6b7585}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;line-height:1.15}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+.wrap{width:min(1160px,92%);margin:auto}
+.btn{display:inline-block;border:0;border-radius:40px;padding:.8rem 1.6rem;background:var(--gold);color:var(--ink);font-weight:800;cursor:pointer;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px #c9a45c66}
+
+header{position:fixed;inset:0 0 auto;z-index:20;color:#fff;transition:background .35s,box-shadow .35s}
+header.solid{background:#0e1b2cf2;box-shadow:0 6px 24px #0003}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{font-family:'Playfair Display',serif;font-size:1.35rem}
+.logo b{color:var(--gold)}
+nav{display:flex;gap:1.8rem}
+nav a{position:relative;font-size:.95rem}
+nav a::after{content:'';position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--gold);transition:width .3s}
+nav a:hover::after{width:100%}
+.burger{display:none;background:none;border:0;color:#fff;font-size:1.7rem;cursor:pointer}
+
+.hero{position:relative;min-height:100vh;display:flex;align-items:center;color:#fff;overflow:hidden;background:linear-gradient(180deg,#0e1b2c 0%,#2b4a6f 62%,#e8b978 100%)}
+.hero .wrap{position:relative;z-index:2;padding:110px 0 200px}
+.hero h1{font-size:clamp(2.3rem,6vw,4.4rem);max-width:760px}
+.hero h1 span{display:inline-block;opacity:0;transform:translateY(40px);animation:up .8s forwards}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero p{max-width:520px;margin:1.2rem 0 2rem;opacity:0;animation:fade 1s .9s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+.sun{position:absolute;right:14%;bottom:120px;width:130px;height:130px;border-radius:50%;background:#ffd99a;box-shadow:0 0 90px 30px #ffd99a77;animation:sun 2.4s ease-out both}
+@keyframes sun{from{transform:translateY(160px)}}
+.sky{position:absolute;left:0;bottom:0;width:100%;height:240px;will-change:transform}
+.sky.back{opacity:.45;bottom:40px}
+.win{animation:blink 4s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+.search{position:relative;z-index:5;margin-top:-64px;background:#fff;border-radius:20px;box-shadow:0 20px 50px #0e1b2c22;padding:1.2rem}
+.tabs{display:flex;gap:.5rem;margin-bottom:1rem}
+.tabs button{border:0;background:var(--cream);border-radius:30px;padding:.45rem 1.3rem;cursor:pointer;font-weight:800;color:var(--mut);transition:.25s}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.fields{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:.8rem;align-items:end}
+label{display:block;font-size:.75rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+input,select,textarea{width:100%;margin-top:.3rem;padding:.7rem .9rem;border:1px solid #e2ddd2;border-radius:12px;background:#fff;color:var(--ink)}
+
+section{padding:90px 0}
+.head{text-align:center;margin-bottom:2.6rem}
+.head small{color:var(--gold);font-weight:800;letter-spacing:3px;text-transform:uppercase}
+.head h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.count{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.6rem}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 24px #0e1b2c14;animation:pop .6s both;transition:transform .35s,box-shadow .35s}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.97)}}
+.card:hover{transform:translateY(-8px);box-shadow:0 22px 44px #0e1b2c2e}
+.pic{position:relative;height:200px;overflow:hidden}
+.pic svg{width:100%;height:100%;display:block;transition:transform .6s}
+.card:hover .pic svg{transform:scale(1.09)}
+.tag{position:absolute;top:12px;left:12px;background:var(--ink);color:#fff;border-radius:20px;padding:.15rem .8rem;font-size:.75rem;font-weight:800}
+.fav{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:#fff;cursor:pointer;font-size:1.2rem;color:var(--mut)}
+.fav[aria-pressed=true]{color:#d6455d;animation:beat .4s}
+@keyframes beat{50%{transform:scale(1.35)}}
+.body{padding:1.2rem}
+.price{font-size:1.35rem;font-weight:800}
+.meta{display:flex;gap:1rem;color:var(--mut);font-size:.85rem;margin:.7rem 0 1rem;border-top:1px solid #eee;padding-top:.7rem}
+.link{background:none;border:0;color:var(--ink2);font-weight:800;cursor:pointer}
+.link:hover{color:var(--gold)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:2rem}
+
+.stats{background:var(--ink);color:#fff;padding:60px 0}
+.stats .wrap,.services{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem;text-align:center}
+.stats strong{display:block;font:700 2.8rem 'Playfair Display',serif;color:var(--gold)}
+.service{background:#fff;border-radius:18px;padding:2rem 1.2rem;border-bottom:4px solid transparent;transition:.35s}
+.service:hover{border-color:var(--gold);transform:translateY(-6px)}
+.service i{font-style:normal;font-size:2.2rem;display:block}
+
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start}
+.contact form{display:grid;gap:1rem;background:#fff;padding:1.8rem;border-radius:20px;box-shadow:0 16px 40px #0e1b2c14}
+.ok{color:#1d7a4f;font-weight:800;min-height:1.6em}
+footer{background:var(--ink);color:#aab4c3;text-align:center;padding:2rem;font-size:.85rem}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+
+dialog{margin:auto;border:0;border-radius:20px;width:min(620px,92vw);overflow:hidden auto}
+dialog[open]{animation:pop .4s}
+dialog::backdrop{background:#0e1b2ccc;backdrop-filter:blur(4px)}
+dialog .pic{height:260px}
+
+#scene{position:absolute;top:60px;right:0;width:58%;height:calc(100% - 130px);z-index:2;cursor:grab;touch-action:pan-y}
+#scene:active{cursor:grabbing}
+#daynight{position:absolute;right:4%;top:92px;z-index:3;border:1px solid #ffffff66;background:#0e1b2c66;color:#fff;border-radius:30px;padding:.45rem 1.1rem;cursor:pointer}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#050a16,#111f3a 70%,#3a3560);opacity:0;transition:opacity 1.2s}
+.hero.night::before{opacity:1}
+.has3d .sky,.has3d .sun{display:none}
+.has3d .wrap{pointer-events:none}
+.has3d .wrap a{pointer-events:auto}
+.has3d h1{max-width:520px}
+.card,dialog{transform-style:preserve-3d}
+.card.tilt{transition:transform .08s;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-8px)}
+@media(max-width:860px){
+ #scene{position:relative;top:0;width:100%;height:380px;order:2}
+ .hero{flex-direction:column;justify-content:center}
+ .hero.has3d .wrap{padding:110px 0 0}
+ .has3d~.search{margin-top:-40px}
+ #daynight{top:auto;bottom:56px}
+ .fields{grid-template-columns:1fr 1fr}.fields .btn{grid-column:1/-1}
+ .stats .wrap,.services{grid-template-columns:1fr 1fr}.contact{grid-template-columns:1fr}
+ .burger{display:block}
+ nav{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;padding:1.4rem 4%;background:var(--ink)}
+ nav.open{display:flex;animation:fade .3s}
+}
+@media(max-width:480px){.fields{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.sun{width:80px;height:80px}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}
+ html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<header id="top">
+ <div class="wrap nav">
+  <a class="logo" href="#top">Mavi <b>Kapı</b></a>
+  <nav id="menu">
+   <a href="#ilanlar">İlanlar</a><a href="#hizmetler">Hizmetler</a><a href="#hakkimizda">Hakkımızda</a><a href="#iletisim">İletişim</a>
+  </nav>
+  <button class="burger" aria-label="Menü" aria-expanded="false">☰</button>
+ </div>
+</header>
+
+<div class="hero">
+ <div class="sun"></div>
+ <canvas id="scene" aria-label="Döndürülebilir 3D ev modeli" role="img"></canvas>
+ <button type="button" id="daynight" hidden>🌙 Gece</button>
+ <svg class="sky back" data-speed=".25" viewBox="0 0 1200 240" preserveAspectRatio="none"></svg>
+ <svg class="sky front" data-speed=".1" viewBox="0 0 1200 240" preserveAspectRatio="none"></svg>
+ <div class="wrap">
+  <h1><span style="animation-delay:.1s">Hayalinizdeki</span> <span style="animation-delay:.3s">eve</span> <span style="animation-delay:.5s">açılan</span> <span style="animation-delay:.7s"><em>kapı.</em></span></h1>
+  <p>Konut, arsa ve ticari gayrimenkulde güvenilir danışmanlık. Portföyümüzü inceleyin, size uygun olanı birlikte bulalım.</p>
+  <a class="btn" href="#ilanlar">İlanları Keşfet</a>
+ </div>
+</div>
+
+<form class="search wrap" id="search">
+ <div class="tabs">
+  <button type="button" data-deal="" aria-pressed="true">Tümü</button>
+  <button type="button" data-deal="Satılık" aria-pressed="false">Satılık</button>
+  <button type="button" data-deal="Kiralık" aria-pressed="false">Kiralık</button>
+ </div>
+ <div class="fields">
+  <label>Tür<select id="type"><option value="">Hepsi</option><option>Daire</option><option>Villa</option><option>Arsa</option><option>İş Yeri</option></select></label>
+  <label>Bölge<select id="area"><option value="">Hepsi</option></select></label>
+  <label>En yüksek fiyat (₺)<input id="max" type="number" min="0" step="1000" placeholder="Sınır yok"></label>
+  <label>Kelime<input id="q" type="search" placeholder="deniz, bahçe..."></label>
+  <button class="btn">Ara</button>
+ </div>
+</form>
+
+<section id="ilanlar">
+ <div class="wrap">
+  <div class="head"><small>Portföy</small><h2>Öne Çıkan İlanlar</h2><p class="count" id="count" aria-live="polite"></p></div>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<div class="stats" id="hakkimizda">
+ <div class="wrap">
+  <div><strong data-to="250">0</strong>Tamamlanan satış</div>
+  <div><strong data-to="180">0</strong>Kiralama</div>
+  <div><strong data-to="15">0</strong>Yıllık deneyim</div>
+  <div><strong data-to="98">0</strong>% memnuniyet</div>
+ </div>
+</div>
+
+<section id="hizmetler">
+ <div class="wrap">
+  <div class="head reveal"><small>Hizmetler</small><h2>Size Nasıl Yardımcı Oluruz?</h2></div>
+  <div class="services">
+   <div class="service reveal"><i>🏡</i><h3>Satış</h3><p>Doğru fiyat ve etkili tanıtım.</p></div>
+   <div class="service reveal"><i>🔑</i><h3>Kiralama</h3><p>Güvenilir kiracı ve ev sahibi eşleşmesi.</p></div>
+   <div class="service reveal"><i>📐</i><h3>Ekspertiz</h3><p>Piyasaya uygun değerleme.</p></div>
+   <div class="service reveal"><i>📄</i><h3>Tapu Danışmanlığı</h3><p>Evrak ve devir süreci takibi.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="iletisim">
+ <div class="wrap contact">
+  <div class="reveal">
+   <h2>Bize Ulaşın</h2>
+   <p>Gayrimenkulünüzü satmak, kiralamak ya da yeni bir yer bulmak için formu doldurun.</p>
+   <p><br>📍 Örnek Mahallesi, Deniz Caddesi No: 1<br>📞 0 (000) 000 00 00<br>✉️ bilgi@ornek.example</p>
+  </div>
+  <form class="reveal" id="contact">
+   <label>Ad Soyad<input required></label>
+   <label>Telefon<input type="tel" required></label>
+   <label>Mesaj<textarea id="msg" rows="4" required></textarea></label>
+   <button class="btn">Gönder</button>
+   <div class="ok" id="ok" role="status"></div>
+  </form>
+ </div>
+</section>
+
+<footer>© Mavi Kapı Gayrimenkul — Bu bir örnek tasarımdır; firma, ilanlar, rakamlar ve iletişim bilgileri kurgudur.</footer>
+
+<dialog id="detail"></dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="scene.js"></script>
+<script>
+const L=[
+ ['Satılık','Daire','Sahil',4750000,'Deniz Manzaralı 3+1 Daire','3+1',145,'#8ec9e8'],
+ ['Satılık','Villa','Yamaç',12900000,'Havuzlu ve Bahçeli Müstakil Villa','5+2',320,'#f2c08b'],
+ ['Kiralık','Daire','Merkez',22000,'Merkezde Eşyalı 2+1 Daire','2+1',95,'#b9d8b0'],
+ ['Satılık','Arsa','Bağlar',2300000,'İmarlı Köşe Parsel','—',610,'#cde3f5'],
+ ['Kiralık','İş Yeri','Merkez',48000,'Cadde Üzeri Geniş Dükkan','Açık',120,'#d9c6ea'],
+ ['Satılık','Daire','Merkez',3150000,'Yeni Binada Ara Kat 2+1','2+1',100,'#f5b7ad'],
+ ['Kiralık','Villa','Sahil',85000,'Sahile Yürüme Mesafesinde Villa','4+1',240,'#9fdcd4']
+].map(([deal,type,area,price,title,rooms,m2,color],id)=>({id,deal,type,area,price,title,rooms,m2,color}));
+
+const $=s=>document.querySelector(s), tl=n=>n.toLocaleString('tr-TR')+' ₺';
+const price=x=>tl(x.price)+(x.deal==='Kiralık'?' / ay':'');
+
+function art(x){
+ let b='';
+ if(x.type==='Daire') b='<rect x="110" y="35" width="180" height="140" fill="#fff"/>'+[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${126+c*40}" y="${48+r*30}" width="26" height="18" fill="#2b4a6f"/>`).join('')).join('');
+ else if(x.type==='Villa') b='<rect x="90" y="95" width="210" height="80" fill="#fff"/><path d="M75 98 195 35 315 98Z" fill="#a8503f"/><rect x="180" y="125" width="32" height="50" fill="#c9a45c"/><rect x="115" y="115" width="40" height="32" fill="#2b4a6f"/><rect x="240" y="115" width="40" height="32" fill="#2b4a6f"/>';
+ else if(x.type==='Arsa') b='<path d="M70 185 130 120H300L340 185Z" fill="#8fb566" stroke="#fff" stroke-width="4" stroke-dasharray="10 6"/><rect x="196" y="80" width="6" height="65" fill="#7a5636"/><path d="M202 80h55l-10 14 10 14h-55z" fill="#c9a45c"/>';
+ else b='<rect x="80" y="55" width="240" height="120" fill="#fff"/><path d="M75 55h250l-10 35H85Z" fill="#c9a45c"/><rect x="100" y="105" width="130" height="55" fill="#2b4a6f"/><rect x="250" y="105" width="45" height="70" fill="#2b4a6f"/>';
+ return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${x.type} çizimi"><rect width="400" height="200" fill="${x.color}"/><circle cx="340" cy="40" r="22" fill="#fff6d8"/><rect y="170" width="400" height="30" fill="#5d8a5a"/>${b}</svg>`;
+}
+
+let deal='';
+const favs=new Set();
+[...new Set(L.map(x=>x.area))].sort((a,b)=>a.localeCompare(b,'tr')).forEach(a=>$('#area').add(new Option(a)));
+
+function render(){
+ const type=$('#type').value, area=$('#area').value, max=+$('#max').value||Infinity, q=$('#q').value.trim().toLocaleLowerCase('tr');
+ const r=L.filter(x=>(!deal||x.deal===deal)&&(!type||x.type===type)&&(!area||x.area===area)&&x.price<=max&&(x.title+' '+x.area).toLocaleLowerCase('tr').includes(q));
+ $('#count').textContent=r.length+' ilan listeleniyor';
+ $('#grid').innerHTML=r.map((x,i)=>`<article class="card" style="animation-delay:${i*80}ms">
+  <div class="pic">${art(x)}<span class="tag">${x.deal}</span><button class="fav" data-fav="${x.id}" aria-label="Favori" aria-pressed="${favs.has(x.id)}">♥</button></div>
+  <div class="body"><div class="price">${price(x)}</div><h3>${x.title}</h3>
+  <div class="meta"><span>📍 ${x.area}</span><span>🛏 ${x.rooms}</span><span>📏 ${x.m2} m²</span></div>
+  <button class="link" data-open="${x.id}">Detayları Gör →</button></div></article>`).join('')||'<p class="empty">Bu kriterlere uygun ilan bulunamadı.</p>';
+}
+
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;deal=b.dataset.deal;document.querySelectorAll('.tabs button').forEach(t=>t.setAttribute('aria-pressed',t===b));render()};
+$('#search').oninput=render;
+$('#search').onsubmit=e=>{e.preventDefault();render();$('#ilanlar').scrollIntoView()};
+
+$('#grid').onclick=e=>{
+ const f=e.target.closest('[data-fav]'), o=e.target.closest('[data-open]');
+ if(f){const id=+f.dataset.fav;favs.has(id)?favs.delete(id):favs.add(id);f.setAttribute('aria-pressed',favs.has(id))}
+ if(o){const x=L[o.dataset.open];
+  $('#detail').innerHTML=`<div class="pic">${art(x)}<span class="tag">${x.deal}</span></div><div class="body"><div class="price">${price(x)}</div><h3>${x.title}</h3>
+  <div class="meta"><span>📍 ${x.area}</span><span>🏷 ${x.type}</span><span>🛏 ${x.rooms}</span><span>📏 ${x.m2} m²</span></div>
+  <p>Bu ilan örnek amaçlıdır. Gerçek sitede açıklama, fotoğraf galerisi ve konum bilgisi burada yer alır.</p><br>
+  <button class="btn" data-ask>Bilgi İste</button> <button class="link" data-close>Kapat</button></div>`;
+  $('#detail').onclick=ev=>{
+   if(ev.target.closest('[data-ask]')){$('#msg').value=`"${x.title}" ilanı hakkında bilgi almak istiyorum.`;$('#detail').close();$('#iletisim').scrollIntoView()}
+   else if(ev.target.closest('[data-close]')||ev.target===$('#detail'))$('#detail').close();
+  };
+  $('#detail').showModal();
+ }
+};
+
+// kartlarda fareyi izleyen 3D eğim
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+ $('#grid').addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect();
+  c.style.animation='none';c.classList.add('tilt');
+  c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*12+'deg');
+  c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')});
+ $('#grid').addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.classList.remove('tilt')});
+}
+
+$('#contact').onsubmit=e=>{e.preventDefault();e.target.reset();$('#ok').textContent='Örnek site: mesajınız gönderilmedi, form çalışıyor.'};
+
+const menu=$('#menu'), burger=$('.burger');
+const toggle=v=>{menu.classList.toggle('open',v);burger.setAttribute('aria-expanded',v);head()};
+burger.onclick=()=>toggle(!menu.classList.contains('open'));
+menu.onclick=e=>{if(e.target.closest('a'))toggle(false)};
+
+// şehir silueti
+[['.back','#1b2f4a',60,7],['.front','#0e1b2c',75,3]].forEach(([s,c,w,seed])=>{
+ let h='',x=0,i=seed;
+ while(x<1200){const bw=w+(i*37)%40, bh=60+(i*71)%150;h+=`<rect x="${x}" y="${240-bh}" width="${bw}" height="${bh}" fill="${c}"/>`;
+  if(s==='.front')for(let y=250-bh;y<220;y+=26)for(let k=10;k<bw-12;k+=22)if((k+y+i)%3===0)h+=`<rect class="win" style="animation-delay:${(k+y)%40/10}s" x="${x+k}" y="${y}" width="7" height="10" fill="#ffd99a"/>`;
+  x+=bw+4;i++}
+ $(s).innerHTML=h;
+});
+
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function head(){$('header').classList.toggle('solid',scrollY>30||menu.classList.contains('open'))}
+addEventListener('scroll',()=>{head();if(!still&&scrollY<innerHeight)document.querySelectorAll('.sky').forEach(s=>s.style.transform=`translateY(${scrollY*s.dataset.speed}px)`)},{passive:true});
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+ if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add('in');
+ const to=+e.target.dataset.to;if(!to)return;
+ if(still){e.target.textContent=to;return}
+ let t0;const step=t=>{t0??=t;const p=Math.min((t-t0)/1500,1);e.target.textContent=Math.round(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+}),{threshold:.2});
+document.querySelectorAll('.reveal,[data-to]').forEach(el=>io.observe(el));
+
+render();head();
+</script>
+</body>
+</html>
