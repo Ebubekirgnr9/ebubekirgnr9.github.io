@@ -32,8 +32,12 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .themes span{display:block;height:34px;border-radius:7px;margin-bottom:8px;border:1px solid var(--line);background:linear-gradient(115deg,var(--b) 62%,var(--a) 62%)}
 .check{display:flex;gap:9px;align-items:center}
 .check input{width:16px;height:16px;accent-color:var(--blue)}
+.wide{width:100%;margin-top:10px;white-space:normal}
 #map{height:290px;border-radius:14px;margin-top:10px;border:1px solid var(--line);z-index:0}
 .hint{margin-top:6px}
+input[type=range]{padding:0!important;accent-color:var(--blue)}
+#markText{margin-top:10px}
+#time{width:56px;text-align:right}
 .list{list-style:none;margin-top:10px;max-height:280px;overflow:auto}
 .list li{display:flex;gap:9px;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid #f1f2f5}
 .list li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

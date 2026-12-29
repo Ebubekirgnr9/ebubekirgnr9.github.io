@@ -1,6 +1,7 @@
 import { CATEGORIES, CUSTOM, findNearby, searchAddress, parseCoords, formatDistance, distance } from './places.js';
-import { buildTimeline, drawFrame, loadAssets, FORMATS } from './render.js';
-import { play } from './player.js';
+import { buildTimeline, drawFrame, drawStill, loadAssets, FORMATS } from './render.js';
+import { track } from './track.js';
+import { play, audioUnlock } from './player.js';
 
 const $ = (id) => document.getElementById(id);
 const FIELDS = ['title', 'price', 'desc', 'contact', 'phone', 'theme', 'format', 'maxClip', 'radius'];
@@ -19,6 +20,7 @@ function readForm() {
   for (const id of FIELDS) state[id] = $(id).value;
   state.maxClip = Math.min(30, Math.max(2, +state.maxClip || 6));
   state.origSound = $('origSound').checked;
+  state.drone = $('drone').checked;
   localStorage.setItem('videoStudio', JSON.stringify(Object.fromEntries(FIELDS.map((id) => [id, $(id).value]))));
 }
 
@@ -28,7 +30,7 @@ function still() {
   [canvas.width, canvas.height] = FORMATS[state.format];
   drawFrame(canvas.getContext('2d'), state, buildTimeline(state), 3.2);
 }
-for (const id of [...FIELDS, 'origSound']) $(id).addEventListener('input', still);
+for (const id of [...FIELDS, 'origSound', 'drone']) $(id).addEventListener('input', still);
 
 function el(tag, props = {}, ...children) {
   const node = Object.assign(document.createElement(tag), props);
@@ -38,6 +40,7 @@ function el(tag, props = {}, ...children) {
 
 // ---- Videolar ----
 function listClips() {
+  refreshEditor();
   $('clipList').replaceChildren(...state.clips.map((clip, i) => {
     const move = (to) => { state.clips.splice(i, 1); state.clips.splice(to, 0, clip); listClips(); };
     return el('li', {},
@@ -51,7 +54,11 @@ $('videos').addEventListener('change', async (e) => {
   for (const file of e.target.files) {
     const video = el('video', { preload: 'auto', playsInline: true, src: URL.createObjectURL(file) });
     const ok = await new Promise((done) => { video.onloadeddata = () => done(true); video.onerror = () => done(false); });
-    if (ok) state.clips.push({ name: file.name, video });
+    if (ok) {
+      // İlk video yataysa boyutu ona göre ayarla
+      if (!state.clips.length && video.videoWidth > video.videoHeight) document.querySelector('[data-value="16:9"]').click();
+      state.clips.push({ name: file.name, video, marks: [] });
+    }
     else status(`"${file.name}" açılamadı. MP4 (H.264) biçiminde dene.`);
   }
   e.target.value = '';
@@ -74,6 +81,103 @@ $('music').addEventListener('change', (e) => {
   const file = e.target.files[0];
   state.music = file ? new Audio(URL.createObjectURL(file)) : null;
 });
+
+// ---- Video üzerine yazı, iğne ve çerçeve ----
+let edit = null; // { type, text, pts } — ekrandan nokta bekleniyor
+let view = null;
+const editClip = () => state.clips[+$('editClip').value] || state.clips[0];
+const HINTS = { label: 'Videoda yazının duracağı yere tıkla.', pin: 'İğnenin göstereceği noktaya tıkla.', outline: 'Binanın köşelerine sırayla tıkla, sonra "Çerçeveyi bitir"e bas.' };
+const NAMES = { label: 'Yazı', pin: 'İğne', outline: 'Bina çerçevesi' };
+
+function refreshEditor() {
+  const select = $('editClip'), current = +select.value || 0;
+  select.replaceChildren(...state.clips.map((c, i) => new Option(`${i + 1}. ${c.name}`, i)));
+  select.value = Math.min(current, Math.max(0, state.clips.length - 1));
+  $('editor').hidden = !state.clips.length;
+  if (editClip()) $('scrub').max = editClip().video.duration;
+  listMarks();
+}
+
+function showStill() {
+  const clip = editClip();
+  if (!clip || running) return;
+  readForm();
+  [canvas.width, canvas.height] = FORMATS[state.format];
+  const ctx = canvas.getContext('2d');
+  view = drawStill(ctx, state, clip);
+  $('time').textContent = `${clip.video.currentTime.toFixed(1)} sn`;
+  if (!edit || !view) return;
+  ctx.fillStyle = '#ffd400';
+  ctx.strokeStyle = '#ffd400';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  edit.pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](view.x + x * view.w, view.y + y * view.w));
+  ctx.stroke();
+  for (const [x, y] of edit.pts) ctx.fillRect(view.x + x * view.w - 7, view.y + y * view.w - 7, 14, 14);
+}
+
+function seekEdit(t) {
+  const video = editClip()?.video;
+  if (!video) return;
+  video.pause();
+  video.addEventListener('seeked', showStill, { once: true });
+  video.currentTime = t;
+  showStill();
+}
+$('scrub').addEventListener('input', () => { if (edit) edit.pts = []; seekEdit(+$('scrub').value); });
+$('editClip').addEventListener('change', () => { $('scrub').value = 0; refreshEditor(); seekEdit(0); });
+
+function startEdit(type) {
+  const text = $('markText').value.trim();
+  if (type === 'label' && !text) return status('Önce yazıyı yaz (örn. Dicle Caddesi).');
+  edit = { type, text, pts: [] };
+  $('finishOutline').hidden = type !== 'outline';
+  status(HINTS[type]);
+  seekEdit(+$('scrub').value);
+  canvas.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+for (const button of document.querySelectorAll('[data-add]')) button.addEventListener('click', () => startEdit(button.dataset.add));
+
+canvas.addEventListener('click', (e) => {
+  if (!edit || !view || running) return;
+  const box = canvas.getBoundingClientRect();
+  const x = ((e.clientX - box.left) * canvas.width) / box.width, y = ((e.clientY - box.top) * canvas.height) / box.height;
+  edit.pts.push([(x - view.x) / view.w, (y - view.y) / view.w]);
+  if (edit.type === 'outline') showStill(); else addMark();
+});
+$('finishOutline').addEventListener('click', () => (edit?.pts.length >= 3 ? addMark() : status('En az 3 köşe işaretle.')));
+
+async function addMark() {
+  const clip = editClip(), video = clip.video;
+  const mark = { ...edit, t0: video.currentTime };
+  edit = null;
+  $('finishOutline').hidden = true;
+  running = new AbortController(); // takip sürerken diğer işlemler beklesin
+  document.querySelector('.panel').inert = true;
+  $('previewBtn').disabled = $('exportBtn').disabled = true;
+  status('Hareket takip ediliyor…');
+  try {
+    mark.track = await track(video, mark, (p) => { $('progress').value = p; });
+    clip.marks.push(mark);
+    $('drone').checked = true;
+    status(`${NAMES[mark.type]} eklendi: ${mark.track.start.toFixed(1)}–${mark.track.end.toFixed(1)} sn arasında görünecek.`);
+  } finally {
+    running = null;
+    document.querySelector('.panel').inert = false;
+    $('previewBtn').disabled = $('exportBtn').disabled = false;
+    $('progress').value = 0;
+    listMarks();
+    seekEdit(mark.t0);
+  }
+}
+
+function listMarks() {
+  const clip = editClip();
+  $('markList').replaceChildren(...(clip?.marks || []).map((mark, i) => el('li', {},
+    el('span', { textContent: `${mark.text && mark.type === 'label' ? mark.text : NAMES[mark.type]} · ${mark.track.start.toFixed(1)}–${mark.track.end.toFixed(1)} sn` }),
+    el('button', { type: 'button', textContent: 'Göster', onclick: () => { $('scrub').value = mark.t0; seekEdit(mark.t0); } }),
+    el('button', { type: 'button', textContent: '✕', title: 'Sil', onclick: () => { clip.marks.splice(i, 1); listMarks(); showStill(); } }))));
+}
 
 // ---- Harita ve yakındaki yerler ----
 const map = L.map('map').setView([39.0, 35.2], 5);
@@ -125,6 +229,8 @@ $('searchBtn').addEventListener('click', search);
 $('search').addEventListener('keydown', (e) => e.key === 'Enter' && search());
 
 function listPlaces() {
+  // "+ Yazı" kutusunda bulunan yerler önerilsin
+  $('placeNames').replaceChildren(...state.places.map((p) => new Option(p.name)));
   $('placeList').replaceChildren(...state.places.map((p) => {
     const box = el('input', { type: 'checkbox', checked: p.selected, title: p.cat.label });
     box.onchange = () => {
@@ -139,7 +245,7 @@ function listPlaces() {
   }));
 }
 
-$('nearbyBtn').addEventListener('click', async () => {
+async function loadPlaces() {
   if (!state.center) return status('Önce haritadan konum seç.');
   const center = state.center;
   $('nearbyBtn').disabled = true;
@@ -158,6 +264,18 @@ $('nearbyBtn').addEventListener('click', async () => {
   } finally {
     $('nearbyBtn').disabled = false;
   }
+}
+$('nearbyBtn').addEventListener('click', loadPlaces);
+
+// Tek düğme: yerleri bul, videoya yaz, önizlemeyi oynat
+$('autoBtn').addEventListener('click', async () => {
+  if (!state.clips.length) return status('Önce videoyu yükle (2. adım).');
+  if (!state.center) return status('Önce evin konumunu seç.');
+  audioUnlock();
+  if (!state.places.length) await loadPlaces();
+  if (!state.places.some((p) => p.selected)) return;
+  $('drone').checked = true;
+  run(false);
 });
 
 // ---- Önizleme ve dışa aktarma ----

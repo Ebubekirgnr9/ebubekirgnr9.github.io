@@ -26,6 +26,16 @@
     <ul id="clipList" class="list"></ul>
     <label>Her videodan en fazla (saniye)<input type="number" id="maxClip" value="6" min="2" max="30"></label>
   </section>
+  <section id="editor" hidden>
+    <h2><i>✦</i>Video üzerine yazı ve işaret</h2>
+    <select id="editClip" aria-label="Video"></select>
+    <div class="row"><input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Video anı"><small id="time">0.0 sn</small></div>
+    <input id="markText" list="placeNames" placeholder="Yazı: örn. Dicle Caddesi"><datalist id="placeNames"></datalist>
+    <div class="choices"><button type="button" data-add="label">+ Yazı</button><button type="button" data-add="pin">+ İğne</button><button type="button" data-add="outline">+ Bina çerçevesi</button></div>
+    <div class="row"><button type="button" id="finishOutline" class="primary" hidden>Çerçeveyi bitir</button></div>
+    <ul id="markList" class="list"></ul>
+    <label class="check"><input type="checkbox" id="drone"> Drone stili: videonun tamamı, yazılarla (ayrı harita sahnesi yok)</label>
+  </section>
   <section>
     <h2><i>3</i>Konum</h2>
     <div class="row"><input id="search" placeholder="Adres yaz veya koordinat yapıştır (41.01, 29.02)"><button id="searchBtn" type="button">Bul</button></div>
@@ -35,6 +45,7 @@
       <select id="radius"><option value="500">500 m</option><option value="1000" selected>1 km</option><option value="3000">3 km</option></select>
       <button id="nearbyBtn" type="button">Yakındaki yerleri bul</button>
     </div>
+    <button id="autoBtn" type="button" class="primary wide">⚡ Otomatik hazırla: yakındaki yerleri videoya yaz</button>
     <ul id="placeList" class="list places"></ul>
     <div class="row"><input id="placeName" placeholder="Elle yer ekle: örn. Sahil yolu"><button id="addPlaceBtn" type="button">Haritadan seç</button></div>
   </section>

@@ -19,6 +19,12 @@ function seekStart(video) {
   });
 }
 
+// Ses, düğmeye basıldığı anda açılmalı; araya ağ isteği girecekse önce bu çağrılır
+export function audioUnlock() {
+  audio ||= new AudioContext();
+  audio.resume();
+}
+
 export function pickMimeType() {
   // Önce H.264 MP4 (WhatsApp/Instagram uyumlu); çıplak 'video/mp4' bazı tarayıcılarda VP9 üretir, en sona kalır
   const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2',
@@ -53,7 +59,7 @@ export async function play(canvas, state, { record = false, signal, onProgress, 
 
     onStatus('Hazırlanıyor…');
     await Promise.all([loadAssets(), ...state.clips.map((c) => seekStart(c.video))]);
-    if (state.center) {
+    if (state.center && !state.drone) {
       const [w, h] = FORMATS[state.format];
       let ok = await preloadMap(state.center, 11, 15, w, h);
       const places = timeline.scenes.find((s) => s.type === 'places')?.places;

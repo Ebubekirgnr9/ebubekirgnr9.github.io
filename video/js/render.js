@@ -2,6 +2,7 @@
 import { drawMap, fitZoom, screenPoint } from './mapdraw.js';
 import { walkMinutes, formatDistance } from './places.js';
 import { ICONS } from './icons.js';
+import { drawMarks, drawHeadline, drawWatermark } from './marks.js';
 
 export const FORMATS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080] };
 export const FADE = 0.7;
@@ -50,22 +51,34 @@ export function placesLayout(W, H) {
 }
 
 export function buildTimeline(state) {
-  const scenes = [{ type: 'intro', dur: 4 }];
-  for (const clip of state.clips) scenes.push({ type: 'clip', clip, dur: Math.max(1.5, Math.min(clip.video.duration || state.maxClip, state.maxClip)) });
-  if (state.center) {
+  const scenes = state.drone ? [] : [{ type: 'intro', dur: 4 }];
+  const limit = state.drone ? Infinity : state.maxClip;
+  for (const clip of state.clips) scenes.push({ type: 'clip', clip, dur: Math.max(1.5, Math.min(clip.video.duration || state.maxClip, limit)) });
+  if (state.center && !state.drone) {
     const places = state.places.filter((p) => p.selected);
     scenes.push({ type: 'map', dur: 5.5, places });
     if (places.length) scenes.push({ type: 'places', places, dur: 4.5 + places.length * 0.6 });
   }
-  scenes.push({ type: 'outro', dur: 5 });
+  if (!state.drone || state.phone || !scenes.length) scenes.push({ type: 'outro', dur: 5 });
   let t = 0;
   for (const s of scenes) { s.start = t; t += s.dur - FADE; }
   return { scenes, duration: t + FADE };
 }
 
-export function drawFrame(ctx, state, timeline, t) {
+// Düzenleme ekranı: seçili videonun o anki karesi ve işaretleri
+export function drawStill(ctx, state, clip) {
   const { width: W, height: H } = ctx.canvas;
   const env = { ctx, state, W, H, u: Math.min(W, H) / 1080, theme: THEMES[state.theme] };
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  const view = footage(env, clip.video, 1);
+  if (view) drawMarks(ctx, clip.marks, clip.video.currentTime, view, env.u);
+  return view;
+}
+
+export function drawFrame(ctx, state, timeline, t) {
+  const { width: W, height: H } = ctx.canvas;
+  const env = { ctx, state, timeline, t, W, H, u: Math.min(W, H) / 1080, theme: THEMES[state.theme] };
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
   for (const s of timeline.scenes) {
@@ -137,6 +150,7 @@ function scrim({ ctx, W, H, theme }, from, to, alpha) {
 function footage(env, video, scale, { full = false, dim = 0 } = {}) {
   const { ctx, W, H, u, theme } = env;
   const vw = video?.videoWidth, vh = video?.videoHeight;
+  let view = null;
   if (!vw) {
     const g = ctx.createRadialGradient(W * 0.8, H * 0.15, 0, W * 0.5, H * 0.5, Math.max(W, H));
     g.addColorStop(0, theme.accent);
@@ -145,7 +159,10 @@ function footage(env, video, scale, { full = false, dim = 0 } = {}) {
     ctx.fillRect(0, 0, W, H);
   } else {
     const cover = Math.max(W / vw, H / vh), contain = Math.min(W / vw, H / vh);
-    const draw = (k) => ctx.drawImage(video, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k);
+    const draw = (k) => {
+      view = { x: (W - vw * k) / 2, y: (H - vh * k) / 2, w: vw * k };
+      ctx.drawImage(video, view.x, view.y, vw * k, vh * k);
+    };
     const tone = 'saturate(1.1) contrast(1.05)';
     ctx.save();
     if (!full && cover / contain > 1.8) {
@@ -160,6 +177,7 @@ function footage(env, video, scale, { full = false, dim = 0 } = {}) {
     ctx.restore();
   }
   if (dim) { ctx.fillStyle = `rgba(${theme.shade},${dim})`; ctx.fillRect(0, 0, W, H); }
+  return view;
 }
 
 function logo({ ctx, W, u, state }, x, y, maxH, center = false) {
@@ -214,6 +232,43 @@ function badge(env, name, x, y, r) {
   ctx.arc(x, y, r * 0.84, 0, Math.PI * 2);
   ctx.fill();
   icon(env, name, theme.onAccent, x, y, r * 1.05);
+}
+
+// Otomatik mod: seçili yerler video boyunca sırayla listeye eklenir.
+// Videodan kamera yönü bilinemediği için sahnede bir noktaya değil, ekrana sabit yazılır.
+function nearby(env) {
+  const { ctx, state, timeline, t, W, H, u, theme } = env;
+  if (!state.center) return;
+  const labelled = new Set(state.clips.flatMap((c) => c.marks || []).filter((m) => m.type === 'label').map((m) => m.text));
+  const places = state.places.filter((p) => p.selected && !labelled.has(p.name)).slice(0, H > W ? 5 : 6);
+  const clips = timeline.scenes.filter((s) => s.type === 'clip');
+  if (!places.length || !clips.length) return;
+  const end = clips.at(-1).start + clips.at(-1).dur, start = Math.min(4, end * 0.2);
+  const step = Math.min(1.5, ((end - start) * 0.6) / places.length);
+  if (t < start) return;
+  const w = Math.min(560 * u, W - 80 * u), rowH = 92 * u, gap = 12 * u;
+  const x = W - w - 40 * u;
+  const y0 = H > W ? H - places.length * (rowH + gap) - 100 * u : 50 * u;
+  places.forEach((p, i) => {
+    const k = rise(t, start + i * step, 0.6);
+    fade(ctx, k, () => {
+      const y = y0 + i * (rowH + gap), rx = x + (1 - k) * 90 * u;
+      box(ctx, rx, y, w, rowH, 20 * u, `rgba(${theme.shade},.78)`, 20 * u);
+      ctx.fillStyle = theme.accent;
+      ctx.beginPath();
+      ctx.arc(rx + 48 * u, y + rowH / 2, 30 * u, 0, Math.PI * 2);
+      ctx.fill();
+      icon(env, p.cat.id, theme.onAccent, rx + 48 * u, y + rowH / 2, 34 * u);
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'left';
+      font(env, 29, 800);
+      ctx.fillText(p.name, rx + 96 * u, y + 41 * u, w - 116 * u);
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      font(env, 23, 500);
+      ctx.fillText(`${formatDistance(p.dist)} · yürüyerek ~${walkMinutes(p.dist)} dk`, rx + 96 * u, y + 72 * u, w - 116 * u);
+    });
+  });
+  fade(ctx, rise(t, start, 0.6), () => attribution(env, W - 40 * u, y0 + places.length * (rowH + gap) + 30 * u));
 }
 
 // ---- Sahneler ----
@@ -279,7 +334,14 @@ const DRAW = {
 
   clip(env, s, local) {
     const { ctx, W, H, u, state, theme } = env;
-    footage(env, s.clip.video, 1 + 0.07 * clamp(local / s.dur));
+    const view = footage(env, s.clip.video, state.drone ? 1 : 1 + 0.07 * clamp(local / s.dur));
+    if (view && s.clip.marks?.length) drawMarks(ctx, s.clip.marks, s.clip.video.currentTime, view, u);
+    if (state.drone) {
+      drawWatermark(ctx, state, W, H, u);
+      if (s.clip === state.clips[0]) drawHeadline(ctx, state.title, local, u);
+      nearby(env);
+      return;
+    }
     logo(env, 56 * u, 64 * u, 90);
     if (!state.title && !state.price) return;
     scrim(env, 0.66, 1, 0.8);
